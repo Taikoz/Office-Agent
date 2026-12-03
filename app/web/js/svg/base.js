@@ -28,6 +28,8 @@ export const ART = {};  // every piece by name: ART.arcade.draw(x, y, { frame, p
 
 // while the isometric view captures a piece for PixiJS (iso/pixi.js), the images become sprites instead of being drawn
 export const artHook = { emit: null };
+// each image (and the bitmap that replaces it) → what it shows, `name|state@scale`: the key of its slot in the atlas (gfx/atlas.js)
+export const artKey = new WeakMap();
 
 export class SvgArt {
   static images = new Map();  // `${name}|${state}@${scale}` → Image
@@ -66,9 +68,10 @@ export class SvgArt {
     if (img) { imgs.delete(key); imgs.set(key, img); }  // the most recently used last: the cache forgets the unused ones
     else {
       if (imgs.size >= SvgArt.MAX) { let k = 0; for (const old of imgs.keys()) { imgs.delete(old); if (++k >= SvgArt.MAX / 10) break; } }  // the least recently used go (a clock's seconds), not the whole cache
-      img = new Image(); img.decoding = "async"; dcount("raster", 1, this.name);
+      img = new Image(); img.decoding = "async"; dcount("raster", 1, this.name); artKey.set(img, key);
       const el = img;
       if (window.createImageBitmap) el.onload = () => createImageBitmap(el).then(bm => {  // the SVG document let go
+        artKey.set(bm, key);
         if (imgs.get(key) === el) imgs.set(key, bm);
         if (SvgArt.last.get(id) === el) SvgArt.last.set(id, bm);
       }, () => { /* kept as an <img> */ });

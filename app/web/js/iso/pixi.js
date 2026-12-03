@@ -5,11 +5,13 @@
 // A piece of the world is captured while its usual drawing code runs: every SVG image it draws (svg/base.js artHook)
 // becomes a sprite with the canvas transform of that moment; what it paints by hand (px, text: a screen, a cup) lands
 // on a small canvas of its own, a sprite over it. Without WebGL, the pieces are drawn on the scene's canvas as before.
+// The images live in the runtime atlas (gfx/atlas.js): a few big textures, a new image uploaded alone and once.
 
 import * as PIXI from "../vendor/pixi.min.js";
 import { S, ctx, cv, raw, withCtx } from "../core/core.js";
-import { artHook } from "../svg/base.js";
+import { artHook, artKey } from "../svg/base.js";
 import { NOGL, dcount } from "../gfx/debug.js";
+import { atlasFlush, atlasFrame, atlasLost, atlasTex } from "../gfx/atlas.js";
 
 PIXI.BaseTexture.defaultOptions.scaleMode = PIXI.SCALE_MODES.NEAREST;
 const back = document.createElement("canvas"), world = document.createElement("canvas");
@@ -28,11 +30,12 @@ function pixi() {
   return app;
 }
 
-// textures of the SVG images and of the pieces' own canvases
-const textures = new WeakMap();
+// the texture of an image: its slot in the atlas, or a texture of its own (too big, or the atlas full this frame)
+const textures = new WeakMap(), frameBases = new Set();
 function texFor(src) {
-  let t = textures.get(src);
-  if (!t) { t = new PIXI.Texture(new PIXI.BaseTexture(src)); textures.set(src, t); }
+  let t = atlasTex(src, artKey.get(src)) || textures.get(src);
+  if (!t) { t = new PIXI.Texture(new PIXI.BaseTexture(src)); textures.set(src, t); dcount("own_texture"); }
+  frameBases.add(t.baseTexture);
   return t;
 }
 // sprites and small canvases, reused frame after frame
@@ -79,7 +82,7 @@ export const PX = {
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
     if (!document.body.classList.contains("iso-layers")) document.body.classList.add("iso-layers");  // not at every frame: a style pass of the whole page each time
-    app.stage.removeChildren(); nSprite = 0; nScratch = 0;
+    app.stage.removeChildren(); nSprite = 0; nScratch = 0; atlasFrame(); frameBases.clear();
     app.stage.scale.set(z); app.stage.position.set(-cam.x * z * S, -cam.y * z * S);
     return true;
   },
@@ -104,18 +107,19 @@ export const PX = {
     if (raw.drawn) {  // painted by hand: over the images of the piece
       k.tex.frame = new PIXI.Rectangle(0, 0, bw, bh); k.tex.updateUvs(); k.tex.baseTexture.update();
       dcount("upload"); dcount("upload_bytes", k.c.width * k.c.height * 4);  // the whole scratch canvas goes up again
-      const s = sprite(); s.texture = k.tex; s.transform.setFromMatrix(M.set(1, 0, 0, 1, bx, by));
+      const s = sprite(); s.texture = k.tex; frameBases.add(k.tex.baseTexture); s.transform.setFromMatrix(M.set(1, 0, 0, 1, bx, by));
       app.stage.addChild(s);
     } else nScratch--;  // nothing painted: its canvas serves the next piece
     return first;
   },
-  end() { if (this.on) app.renderer.render(app.stage); },
+  end() { if (!this.on) return; atlasFlush(); dcount("textures", frameBases.size); app.renderer.render(app.stage); },
   // the tab falls asleep (ui/onetab.js): the textures leave the GPU (uploaded again when drawn) and the pieces'
   // canvases shrink
   release() {
     if (!app) return;
     const tm = app.renderer.texture;
     for (const t of [...tm.managedTextures]) if (t) tm.destroyTexture(t);
+    atlasLost();
     for (const k of scratch) { k.c.width = k.c.height = 0; }
   },
   // back to the 2D view: the layers hidden

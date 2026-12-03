@@ -3,6 +3,7 @@
 //   dcount("raster", 1, name)  something happened (here: an SVG rasterized, by art name), shown per second
 //   dtime("sort", ms)          time spent in a step this frame, shown as ms per frame
 //   frameDone(ms)              a frame was drawn in ms (main.js)
+//   gauge("atlas pages", n)     a level, shown as it is now
 // ?nogl=1 draws the isometric view without WebGL (the Canvas2D path), to compare.
 
 const params = new URLSearchParams(location.search);
@@ -17,14 +18,16 @@ export function dcount(key, n = 1, name = "") {
 }
 export function dtime(key, ms) { if (DEBUG) W.times.set(key, (W.times.get(key) || 0) + ms); }
 export function frameDone(ms) { if (DEBUG) W.frames.push(ms); }
+const gauges = new Map();
+export function gauge(key, v) { if (DEBUG) gauges.set(key, v); }
 
 // the last second, for the panel and for scripts (window.__gfx in the console)
-export const last = { fps: 0, p50: 0, p95: 0, perSec: {}, perFrame: {}, top: {} };
+export const last = { fps: 0, p50: 0, p95: 0, perSec: {}, perFrame: {}, top: {}, gauges: {} };
 let el = null;
 function tick() {
   const now = performance.now(), sec = (now - W.from) / 1000, f = W.frames.slice().sort((a, b) => a - b), n = f.length;
   const q = p => n ? f[Math.min(n - 1, Math.floor(p * n))] : 0;
-  Object.assign(last, { fps: n / sec, p50: q(0.5), p95: q(0.95), perSec: {}, perFrame: {}, top: {} });
+  Object.assign(last, { fps: n / sec, p50: q(0.5), p95: q(0.95), perSec: {}, perFrame: {}, top: {}, gauges: Object.fromEntries(gauges) });
   for (const [k, v] of W.counts) { last.perSec[k] = v / sec; last.perFrame[k] = n ? v / n : 0; }
   for (const [k, v] of W.times) last.perFrame[`${k} ms`] = n ? v / n : 0;
   for (const [k, m] of W.names) last.top[k] = [...m].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([name, c]) => `${name}×${c}`);
@@ -45,7 +48,8 @@ function render() {
     `raster/s ${fmt(ps.raster || 0)}   ${(last.top.raster || []).join(" ")}`,
     `upload/frame ${fmt(pf.upload || 0)}  ${fmt(mb)} MB  (${fmt(mb * last.fps)} MB/s)`,
     `sort ${fmt(pf["sort ms"] || 0)} ms  ${fmt(pf.sorted || 0)} pieces   back redraw/s ${fmt(ps.back || 0)}`,
-    `pieces/frame ${fmt(pf.piece || 0)}  sprites ${fmt(pf.sprite || 0)}`,
+    `pieces/frame ${fmt(pf.piece || 0)}  sprites ${fmt(pf.sprite || 0)}  textures ${fmt(pf.textures || 0)}`,
+    `atlas ${last.gauges["atlas pages"] ?? 0} pages  ${fmt(last.gauges["atlas fill %"] || 0)} % full  evictions ${last.gauges["atlas evictions"] || 0}  own textures/s ${fmt(ps.own_texture || 0)}`,
     NOGL ? "?nogl=1: Canvas2D path" : "",
   ].filter(Boolean).join("\n");
 }
