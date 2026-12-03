@@ -46,7 +46,7 @@ function render() {
   el.textContent = [
     `fps ${fmt(last.fps)}   frame p50 ${fmt(last.p50)} ms  p95 ${fmt(last.p95)} ms`,
     `raster/s ${fmt(ps.raster || 0)}   ${(last.top.raster || []).join(" ")}`,
-    `upload/frame ${fmt(pf.upload || 0)}  ${fmt(mb)} MB  (${fmt(mb * last.fps)} MB/s)`,
+    `upload/frame ${fmt(pf.upload || 0)}  ${fmt(mb)} MB  (${fmt(mb * last.fps)} MB/s)  skipped ${fmt(pf.upload_saved || 0)}`,
     `sort ${fmt(pf["sort ms"] || 0)} ms  ${fmt(pf.sorted || 0)} pieces   back redraw/s ${fmt(ps.back || 0)} (${fmt(ps.back ? (pf["back ms"] || 0) * last.fps / ps.back : 0)} ms)`,
     `pieces/frame ${fmt(pf.piece || 0)}  sprites ${fmt(pf.sprite || 0)}  textures ${fmt(pf.textures || 0)}`,
     `atlas ${last.gauges["atlas pages"] ?? 0} pages  ${fmt(last.gauges["atlas fill %"] || 0)} % full  evictions ${last.gauges["atlas evictions"] || 0}  own textures/s ${fmt(ps.own_texture || 0)}`,
