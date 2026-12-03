@@ -24,7 +24,7 @@ CTX_BASELINE = 279            # direct ctx.<…> calls in items/ and svg/ (art s
 TOOL = ("core", "agents", "apps", "ui")
 GAME = ("sims", "social", "world", "items", "rooms", "games", "activities", "incidents", "happenings")
 # modules any other may import, however early it loads: they import nothing of the scene, the game or the agents
-LEAVES = {"core/html.js": set(), "gfx/debug.js": set(), "gfx/atlas.js": {"vendor/pixi.min.js", "gfx/debug.js"}, "ui/prefs.js": {"save/flag.js", "save/slot.js"}, "world/catalog.js": {"save/slot.js"},
+LEAVES = {"core/html.js": set(), "gfx/debug.js": set(), "gfx/atlas.js": {"vendor/pixi.min.js", "gfx/debug.js"}, "gfx/raster.js": set(), "ui/prefs.js": {"save/flag.js", "save/slot.js"}, "world/catalog.js": {"save/slot.js"},
           "ui/feedback.js": {"hub.js", "save/flag.js", "save/slot.js", "core/html.js"}}
 
 IMPORT_RE = re.compile(r'^import\s+(?:(\{[^}]*\})|\*\s+as\s+\w+|\w+)?\s*(?:from\s+)?"([^"]+)";', re.M)

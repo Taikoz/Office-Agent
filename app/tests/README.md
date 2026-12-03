@@ -23,6 +23,6 @@ Reads `web/js` as text (a small JS scanner, no execution) and checks that:
 
 - every import names an existing file and an exported name, and no name is imported twice;
 - every module is loaded (by `index.js` or another module);
-- the leaf modules (`core/html.js`, `gfx/debug.js`, `gfx/atlas.js` (Pixi only), `ui/feedback.js`, `ui/prefs.js`, `world/catalog.js`) import nothing of the scene, the game or the agents.
+- the leaf modules (`core/html.js`, `gfx/debug.js`, `gfx/atlas.js` (Pixi only), `gfx/raster.js`, `ui/feedback.js`, `ui/prefs.js`, `world/catalog.js`) import nothing of the scene, the game or the agents.
 
 It also holds a **ratchet**: the names going through `hub`, the `hub.<name>` references and the imports from the tool (`core`, `agents`, `apps`, `ui`) into the game, and the direct `ctx.` calls in `items/` and `svg/`, can only go down. When one goes down, the test fails and tells you the new number: lower the baseline at the top of the file to lock the gain in.

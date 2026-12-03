@@ -14,6 +14,7 @@ import { H, S, W, ctx, cv, roomSize } from "../core/core.js";
 import { shade } from "../svg/base.js";
 import { PX } from "./pixi.js";
 import { dcount, dtime } from "../gfx/debug.js";
+import { rasterTier } from "../gfx/raster.js";
 
 let isoNow = null;  // the view while a room is drawn in isometric view (anchored() moves the 2D drawings then)
 // The back layer (the shell, what hangs on the walls, the rugs, the shadows and the lights on them) changes slowly but
@@ -43,6 +44,7 @@ class IsoView {
     backPass.keep = PX.on && key === backPass.key && t - backPass.at < BACK_EVERY && !hub.buy?.on;
     if (!backPass.keep) { backPass.key = key; backPass.at = t; dcount("back"); }
     backPass.n = 0;
+    rasterTier(this.z);  // the art rasterized for this zoom (gfx/raster.js)
     const layered = PX.begin(this.cam, this.z, backPass.keep);
     ctx.setTransform(this.z, 0, 0, this.z, -this.cam.x * this.z * S, -this.cam.y * this.z * S);
     return layered;

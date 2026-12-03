@@ -14,7 +14,7 @@
 import * as PIXI from "../vendor/pixi.min.js";
 import { dcount, gauge } from "./debug.js";
 
-const P = 2048, GAP = 1, MAX_SIDE = 512;
+const P = 2048, GAP = 1, MAX_SIDE = 1024;  // zoom tier 2: the big pieces reach ~650 px
 export const atlas = { pages: [], budget: 96 << 20, frame: 0, evictions: 0 };
 const byKey = new Map(), byObj = new WeakMap();
 const staging = document.createElement("canvas"), sg = staging.getContext("2d");

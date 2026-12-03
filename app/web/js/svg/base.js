@@ -10,6 +10,7 @@
 
 import { S, ctx } from "../core/core.js";
 import { dcount } from "../gfx/debug.js";
+import { raster } from "../gfx/raster.js";
 
 // rect helper: R(x, y, w, h, color, extra attributes)
 export const R = (x, y, w, h, c, more = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"${more}/>`;
@@ -32,18 +33,17 @@ export const artHook = { emit: null };
 export const artKey = new WeakMap();
 
 export class SvgArt {
-  static images = new Map();  // `${name}|${state}@${scale}` → Image
+  static images = new Map();  // `${name}|${state}@${scale}#${gen}` → Image (scale: S × the zoom tier, gfx/raster.js)
   static last = new Map();    // `${name}|${state}` → the image of the previous scale, shown while the new one loads
   // Images kept in each map, the least recently used going first: the states of the team (pose, frame, blink, what
   // they hold…) never end, a cache without a limit fills the memory in a day. Each one becomes an ImageBitmap once
   // loaded: an <img> of an SVG keeps a whole SVG document alive in the browser (its own page, frame and DOM), a bitmap
   // only its pixels.
   static MAX = 800;
-  static scale = 0;
 
   // outline: the radius of the dark contour (false: none); pad: margin around the box (room for the contour)
   constructor(name, w, h, { outline = 0.4, pad = 1 } = {}) {
-    Object.assign(this, { name, w, h, outline, pad });
+    Object.assign(this, { name, w, h, outline, pad, gen: 0 });
   }
   /* ---------- to override ---------- */
   body(_state) { return ""; }               // the SVG drawn in the box, outlined
@@ -62,8 +62,9 @@ export class SvgArt {
   url(state = {}) { return svgUrl(this.markup(state, null)); }
   /* ---------- canvas ---------- */
   image(state = {}) {
-    const id = `${this.name}|${this.stateKey(state)}`, key = `${id}@${S}`, imgs = SvgArt.images;
-    if (SvgArt.scale !== S) { SvgArt.scale = S; imgs.clear(); }  // another scale: the old images go (last shows them meanwhile)
+    // made at S × the zoom tier (drawn at S: sharp when zoomed in); another scale (zoom tier, auto quality) keeps the
+    // images of the old one in the cache, they go as the least recently used, and last shows them meanwhile
+    const rs = S * raster.tier, id = `${this.name}|${this.stateKey(state)}`, key = `${id}@${rs}#${this.gen}`, imgs = SvgArt.images;
     let img = imgs.get(key);
     if (img) { imgs.delete(key); imgs.set(key, img); }  // the most recently used last: the cache forgets the unused ones
     else {
@@ -75,7 +76,7 @@ export class SvgArt {
         if (imgs.get(key) === el) imgs.set(key, bm);
         if (SvgArt.last.get(id) === el) SvgArt.last.set(id, bm);
       }, () => { /* kept as an <img> */ });
-      img.src = svgUrl(this.markup(state)); imgs.set(key, img);
+      img.src = svgUrl(this.markup(state, rs)); imgs.set(key, img);
     }
     const last = SvgArt.last;
     if (img instanceof ImageBitmap || (img.complete && img.naturalWidth)) {
@@ -97,8 +98,9 @@ export class SvgArt {
     } else ctx.drawImage(img, Math.round((x + bx - p) * S), dy, dw, dh);
     return true;
   }
-  // forget the images (an SVG that depends on something outside its state changed: the office logo)
-  reset() { for (const map of [SvgArt.images, SvgArt.last]) for (const k of [...map.keys()]) if (k.startsWith(`${this.name}|`)) map.delete(k); }
+  // forget the images (an SVG that depends on something outside its state changed: the office logo); gen: the new
+  // images get other keys, so the atlas (gfx/atlas.js) does not give back the old pixels
+  reset() { this.gen++; for (const map of [SvgArt.images, SvgArt.last]) for (const k of [...map.keys()]) if (k.startsWith(`${this.name}|`)) map.delete(k); }
 }
 
 export class StaticArt extends SvgArt {
