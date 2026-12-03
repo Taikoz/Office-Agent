@@ -6,7 +6,7 @@ Plain ES modules, no build step, no dependency except Pixi (vendored). `index.js
 
 - A module imports what it uses from modules loaded **before** it.
 - What it needs from a module loaded **after** it (always inside a function), and any variable it writes in another module, goes through `hub.js`: the owner exposes it with `provide({ … })` at the end of its file. That list is the dependencies still to invert; `tests/test_frontend.py` keeps it from growing.
-- **Leaf modules**, importable by any module however early it loads (nothing of the scene, the game or the agents): `core/html.js` (`esc`), `ui/feedback.js` (`toast`, `onToast`, `sfx`, sound), `ui/prefs.js` (`focusMode`), `world/catalog.js` (`CATALOG`, `defOf`, `styleOf`, `itemsIn`, `itemByUid`, `furni`). To share a name, prefer moving it into a leaf over going through `hub`.
+- **Leaf modules**, importable by any module however early it loads (nothing of the scene, the game or the agents): `core/html.js` (`esc`), `gfx/debug.js` (`?debug=1` frame metrics), `ui/feedback.js` (`toast`, `onToast`, `sfx`, sound), `ui/prefs.js` (`focusMode`), `world/catalog.js` (`CATALOG`, `defOf`, `styleOf`, `itemsIn`, `itemByUid`, `furni`). To share a name, prefer moving it into a leaf over going through `hub`.
 - **Tool vs game:** `core`, `agents`, `apps`, `ui` are the tool (real agent data, ChiefOS); `sims`, `social`, `world`, `items`, `rooms`, `games`, `activities`, `incidents`, `happenings` are the game. The game may read the tool; imports the other way are counted by the ratchet and should go down.
 - `?debug=1` logs every failing frame (otherwise one in 300).
 
@@ -19,6 +19,7 @@ Plain ES modules, no build step, no dependency except Pixi (vendored). `index.js
 | `agents/` | The real work: devs at desks, launching, questions, budgets, report, timeline, dev screen, MMX, stats |
 | `apps/` | ChiefOS apps (`OsApp`) |
 | `ui/` | HUD, panels, shortcuts, menus, ChiefOS shell, shared feedback and preferences |
+| `gfx/` | Graphics engine (in progress): frame metrics `?debug=1`, Canvas2D-only `?nogl=1` |
 | `iso/` | The isometric view (engine, Pixi layers, shared room drawing) |
 | `svg/` | Drawings (`SvgArt`), registered in `ART` / `SPRITES` |
 | `world/` | Rooms, decor, buy and build mode, chief, cat, pets, seasons, sound, network visits |

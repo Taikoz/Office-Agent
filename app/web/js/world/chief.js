@@ -2,10 +2,8 @@
 
 import { walkStep } from "./motion.js";
 import { hub, provide } from "../hub.js";
-import { CHIEF_NAME, COFFEE, DESKS, DOOR, LANE, badge, chief, curSession, px, roomSize } from "../core/core.js";
-import { OFFICE_SPOTS, spotsOf } from "./place.js";
-import { ART } from "../svg/base.js";
-import { SPRITES } from "../svg/sprites.js";
+import { CHIEF_NAME, COFFEE, DOOR, LANE, badge, chief, roomSize } from "../core/core.js";
+import { OFFICE_SPOTS } from "./place.js";
 import { bubble, drawPerson, headroom, stepOf } from "./scene.js";
 import { focusMode } from "../ui/prefs.js";
 import { defOf } from "./catalog.js";
@@ -169,23 +167,6 @@ export function drawChiefLoungeOver(t) {
   if (t < (chief.until || 0) && chief.bubble) bubble(chief.lx, chief.ly - 24 - headroom(), chief.bubble, "#fbaa08", "#081746", CHIEF_NAME);
 }
 
-// gaming corner under the board: TV on a low cabinet, console, beanbag
-export function drawConsole(t) {
-  drawConsoleScreen(t);
-  hub.woodSprite("tv", hub.decor.office.wood).draw(148, 64);
-  ART.console.draw(150, 74.6);
-  SPRITES.beanbag.draw(152, 85);
-}
-// the console corner's TV (16 × 9 at 152, 65): a tiny platformer while he plays (hills, a hero jumping over an enemy, a coin)
-export function drawConsoleScreen(t) {
-  if (!consolePlaying()) return px(152, 65, 16, 9, "#14141c");
-  const f = Math.floor(t / 200) % 2, k = (t / 90) % 16, jump = Math.abs(Math.sin(t / 260)) * 3;
-  ART.tvgame.draw(152, 65, { frame: f });
-  ART.hero.draw(154.6, 68.4 - jump, { frame: f });
-  px(168 - k, 70.2, 1.6, 1.2, "#7a3aa8"); px(168.2 - k, 70, 0.4, 0.4, "#fff");
-  if (Math.floor(t / 300) % 2) { px(160, 66.6, 1.2, 1.2, "#ffd43b"); px(160.3, 66.9, 0.5, 0.5, "#fff7b8"); }
-}
-export const consolePlaying = () => chief.at === "console" && !chief.path.length && !(curSession()?.chief?.idle > 900);
 
 // used by modules loaded before this one, or written by another module (js/hub.js)
 provide({ get chiefToRoom() { return chiefToRoom; }, get chiefUseItem() { return chiefUseItem; }, get CHIEF_LOOK() { return CHIEF_LOOK; }, get stepChief() { return stepChief; } });

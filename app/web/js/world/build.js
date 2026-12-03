@@ -5,7 +5,7 @@
 // desk is a dev's work station, chairs are sat on, the coffee machine gives the breaks, the games are played.
 
 import { hub, provide } from "../hub.js";
-import { CAB, CHIEF_NAME, DESKS, DOOR, H, S, TEAM, W, chief, ctx, cv, ents, fillScreen, hash, px, roomSize, text, typeColor } from "../core/core.js";
+import { chief, CHIEF_NAME, ctx, cv, DESKS, DOOR, ents, fillScreen, H, hash, px, roomSize, S, TEAM, typeColor, W } from "../core/core.js";
 import { SaveSlot } from "../save/slot.js";
 import { IK, OX, OY, P } from "../iso/engine.js";
 import { ART } from "../svg/base.js";
@@ -56,7 +56,6 @@ export const devHasDesk = name => TEAM.includes(name) && hasDesk(TEAM.indexOf(na
 // its rect: on its wall (2D strip), or its footprint on the floor
 export const itemRect = it => { const d = defOf(it.type); if (d.kind === "wall") return { x: it.x, y: it.y, w: d.w, h: d.h }; const [x0, y0, x1, y1] = footOf(it, d); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; };
 const sellPrice = it => Math.round(defOf(it.type).price * SELL_RATE / 10) * 10;
-const deskStyle = slot => { const it = (furni.items || []).find(o => defOf(o.type)?.workstation && o.slot === slot); return it ? styleOf(it) : null; };
 
 /* ---------- drawing what is not a piece of furniture: rugs on the floor, objects on the walls ---------- */
 export const drawItem = (it, t, alpha = 1) => defOf(it.type).draw2d(it, t, alpha);
@@ -83,7 +82,6 @@ export function drawRoomItems(room, t, layer = "rug") {
 }
 // a wall object, clickable where it is drawn (a left-wall one too)
 function wallItem(it, t, side) { drawItem(it, t); if (hub.ISO.drawing) hub.ISO.wallRegion(side, itemRect(it), it.uid); }
-export const roomDepthItems = () => [];
 // a dev without a desk works on the floor, with a laptop on his knees
 function drawNoDesk(d, ent, t) {
   if (!ent) return;
@@ -795,8 +793,7 @@ export function drawBuyOverlayIso(room, t, G) {
   for (const piece of d.pieces(g, t, G, 0.7)) piece.draw();
   outline(itemRect(g), col, null, d.baseZ(g));
 }
-export function drawBuyOverlay() {}
 
 // used by modules loaded before this one, or written by another module (js/hub.js)
-provide({ get buy() { return buy; }, get buyClick() { return buyClick; }, get chiefToPc() { return chiefToPc; }, get defOf() { return defOf; }, get deskStyle() { return deskStyle; }, get devHasDesk() { return devHasDesk; }, get drawNoDesk() { return drawNoDesk; }, get frontOf() { return frontOf; }, get itemByUid() { return itemByUid; }, get itemPieAction() { return itemPieAction; }, get itemPieCenter() { return itemPieCenter; }, get itemPieItems() { return itemPieItems; }, get itemsIn() { return itemsIn; }, get kitchenReady() { return kitchenReady; }, get kitchenStove() { return kitchenStove; }, get saveBuild() { return saveBuild; }, get stepBuild() { return stepBuild; }, get styleOf() { return styleOf; }, get syncAll() { return syncAll; } });
+provide({ get buy() { return buy; }, get buyClick() { return buyClick; }, get chiefToPc() { return chiefToPc; }, get defOf() { return defOf; }, get devHasDesk() { return devHasDesk; }, get drawNoDesk() { return drawNoDesk; }, get frontOf() { return frontOf; }, get itemByUid() { return itemByUid; }, get itemPieAction() { return itemPieAction; }, get itemPieCenter() { return itemPieCenter; }, get itemPieItems() { return itemPieItems; }, get itemsIn() { return itemsIn; }, get kitchenReady() { return kitchenReady; }, get kitchenStove() { return kitchenStove; }, get saveBuild() { return saveBuild; }, get stepBuild() { return stepBuild; }, get styleOf() { return styleOf; }, get syncAll() { return syncAll; } });
 setTimeout(syncAll, 0);  // once every object kind is registered (js/items/)

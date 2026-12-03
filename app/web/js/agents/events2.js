@@ -3,10 +3,8 @@
 
 import { hub, provide } from "../hub.js";
 import { anchored } from "../iso/engine.js";
-import { LANE, chief, clip, ctx, current, cv, ents, fillScreen, fromDesk, px, text, toDesk } from "../core/core.js";
+import { chief, clip, ctx, current, ents, fillScreen, fromDesk, LANE, px, text, toDesk } from "../core/core.js";
 import { SaveSlot } from "../save/slot.js";
-import { ART } from "../svg/base.js";
-import { bubble } from "../world/scene.js";
 import { burst, game } from "../sims/progress.js";
 import { sfx, toast } from "../ui/feedback.js";
 import { focusMode } from "../ui/prefs.js";
@@ -86,20 +84,8 @@ export function stepCake(t) {
   cake = null;
   for (const e of ents.values()) if (e.pose === "cake" || (e.standup && !hub.standup.on)) hub.standupBack(e);
 }
-export function drawCake(t) {
-  if (!cake || focusMode) return;
-  const { x, y } = CAKE, flame = Math.floor(t / 150) % 2;
-  ART.cake.draw(x - 10, y - 9, { flame });
-  if (Math.floor(t / 3000) % 2) bubble(x, y - 14, `🎂 ${cake.label} niv. ${cake.lv}`, "#f4c2d7");
-}
 
 /* team plant: grows with the MRs of the week, wilts when nothing shipped for 2 days */
-function drawTeamPlant(t) {
-  const n = Math.min(10, game?.week?.mr || 0), last = game?.week?.lastMr, dry = !last || Date.now() / 1000 - last > 2 * 86_400;
-  const x = 12, base = 290, f = Math.floor(t / 900) % 2;
-  ART.teamplant.draw(x - 10, base - 30, { n, dry, frame: f });
-  text(dry ? `MR 7 j : ${n} · à arroser` : `MR 7 j : ${n}`, x + 9, base + 2, dry ? "#d6a77f" : "#a5e6b0", 3.6);
-}
 
 /* whack the test boss: purely cosmetic, the real fix is still the dev's job */
 const floaters = [];
@@ -129,4 +115,4 @@ export function drawFloaters(t) {
 }
 
 // used by modules loaded before this one, or written by another module (js/hub.js)
-provide({ get CAKE() { return CAKE; }, get alarm() { return alarm; }, get cake() { return cake; }, set cake(v) { cake = v; }, get checkAlerts() { return checkAlerts; }, get drawTeamPlant() { return drawTeamPlant; }, get renderUsage() { return renderUsage; }, get startCake() { return startCake; }, get weather() { return weather; }, set weather(v) { weather = v; }, get whackBoss() { return whackBoss; } });
+provide({ get CAKE() { return CAKE; }, get alarm() { return alarm; }, get cake() { return cake; }, set cake(v) { cake = v; }, get checkAlerts() { return checkAlerts; }, get renderUsage() { return renderUsage; }, get startCake() { return startCake; }, get weather() { return weather; }, set weather(v) { weather = v; }, get whackBoss() { return whackBoss; } });

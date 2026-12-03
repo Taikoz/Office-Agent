@@ -2,12 +2,11 @@
 // work with their bubbles, the cat, the dog, the incidents and happenings, the effects over everything.
 
 import { hub } from "../hub.js";
-import { CAB, CHIEF_NAME, DESKS, DOOR, H, W, fillScreen, badge, chief, clip, ctx, curSession, current, cv, drawerUntil, ents, hash, inTransit, mmx, px, selected, specialty, text, typeColor } from "../core/core.js";
+import { CAB, CHIEF_NAME, DOOR, W, fillScreen, badge, chief, clip, curSession, current, ents, hash, px, selected, specialty, text, typeColor } from "../core/core.js";
 import { ART } from "../svg/base.js";
-import { SPRITES } from "../svg/sprites.js";
-import { bubble, coffeeState, cupHold, devHold, drawBoard, drawCabinet, drawDesk, drawDeskScreen, drawPerson, drawRoom, drawRoomWall, floorCanvas, hitBoardPager, headroom, stepOf } from "../world/scene.js";
+import { bubble, cupHold, devHold, drawPerson, drawRoomWall, floorCanvas, hitBoardPager, headroom, stepOf } from "../world/scene.js";
 import { crew, moodLine } from "../sims/crew.js";
-import { CHIEF_LOOK, chiefWalk, consolePlaying, drawConsole, drawConsoleScreen } from "../world/chief.js";
+import { CHIEF_LOOK, chiefWalk } from "../world/chief.js";
 import { drawLaser, laser } from "../world/fun.js";
 import { Incident } from "../incidents/base.js";
 import { nameTag } from "../world/shop.js";
@@ -16,11 +15,11 @@ import { awaitingReview, isStuck, money } from "../core/data.js";
 import { FRAME, FX_BG, SHELF, drawBell, drawBoss, drawFx } from "../sims/progress.js";
 import { overBudget } from "../agents/budget.js";
 import { ciFailed } from "../agents/ticket.js";
-import { drawAlarm, drawCake, drawFloaters, hitBoss } from "../agents/events2.js";
+import { drawAlarm, drawFloaters, hitBoss } from "../agents/events2.js";
 import { collisionMap, shortFile } from "../agents/insight.js";
-import { drawSeasonOver } from "../ui/ux.js";
+import { drawSeasonOver, seasonPieces, seasonWall } from "../ui/ux.js";
 import { drawCashFx } from "../sims/money.js";
-import { chiefPcSlot, drawBuyOverlay, drawBuyOverlayIso, drawChiefPc, drawChiefPcScreen, drawRoomItems, hitItem } from "../world/build.js";
+import { drawBuyOverlayIso, drawChiefPc, drawRoomItems, hitItem } from "../world/build.js";
 import { chiefPhrase } from "../world/chiefedit.js";
 import { Happening } from "../happenings/base.js";
 import { P, anchored } from "../iso/engine.js";
@@ -129,28 +128,6 @@ class OfficeRoom extends Room {
     }
     badge(e.x, e.y + 2, e.who ? nameTag(e.who) : specialty(a.type), typeColor(a.type));
   }
-  render(t) {
-    const session = curSession();
-    drawRoom(t);
-    drawBoard(session);
-    drawRoomItems("office", t);
-    hub.drawNight();
-    ART.podium.draw(210, 84.6);
-    drawConsole(t);
-    this.drawChief(t, session);
-    const byDesk = new Map([...ents.values()].filter(e => !e.leaving).map(e => [e.desk, e]));
-    for (const d of DESKS) drawDesk(d, byDesk.get(d), t);
-    drawChiefPc(t);
-    drawCake(t);
-    drawCabinet(t, cv.classList.contains("hover-store"));
-    Incident.drawAll(t);  // js/incidents/
-    drawCat(t);
-    hub.drawDog(t);
-    for (const e of [...ents.values()].sort((a, b) => a.y - b.y)) if (!e.queued) this.drawEnt(e, t, session);
-    Happening.drawAll(t);  // power cut, client visit (js/happenings/)
-    this.drawOver(t, session);
-    drawBuyOverlay("office", t);
-  }
   // over everything: the moods, the effects, the laser, the ticket dragged, the money, the season, the alarm
   drawOver(t, session) {
     if (!ents.size && session) text("Aucun dev sur cette session — le chef travaille seul.", W / 2, 150, "#d5eeff", 5, "center");
@@ -174,6 +151,7 @@ class OfficeRoom extends Room {
         drawRoomWall(t, "office", true);
         drawRoomItems("office", t, "wall");  // the board, the trophies… (objects bought)
         power.draw(t, "fuse");
+        seasonWall();  // cobwebs, garland (ui/ux.js)
       });
       G.onLeftWall(() => leftWallDecor("office", t));
       G.onFloor(() => drawRoomItems("office", t, "rug"));
@@ -216,6 +194,7 @@ class OfficeRoom extends Room {
         G.region(bx - 7 + dx, by - 10 + dy, 14, 13, (sx, sy) => ({ x: sx - dx, y: sy - dy }));
       }
     } });
+    seasonPieces(t, items);  // pumpkins, the tree, the galette (ui/ux.js)
     G.drawSorted(items);
     // the night, the power cut, then what is said, the names, the moods, the effects
     nightOver();

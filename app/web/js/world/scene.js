@@ -1,10 +1,9 @@
 // Office room, desks, board and people drawing.
 
 import { hub, provide } from "../hub.js";
-import { CAB, DESKS, DOOR, H, S, STATE_COLORS, W, chief, roomSize, clip, ctx, data, drawerUntil, ents, font, hash, inTransit, mmx, px, raw, text, typeColor } from "../core/core.js";
+import { DESKS, DOOR, S, STATE_COLORS, W, roomSize, clip, ctx, data, ents, font, hash, px, raw, text, typeColor } from "../core/core.js";
 import { isoDrawing } from "../iso/engine.js";
 import { ART, shade } from "../svg/base.js";
-import { SPRITES } from "../svg/sprites.js";
 import { lookTraits } from "../svg/figures.js";
 import { handPoint } from "../svg/people.js";
 import { BOARD_COLS, STICKY } from "../svg/office.js";
@@ -20,20 +19,6 @@ export function floorCanvas(room = "office") {
   return hub.roomFloorCanvas(room, R.h - FLOOR_Y, rows.map(dy => [x0, dy - 4 - FLOOR_Y, x1 - x0, 36]), R.w);
 }
 
-export function drawRoom(t, room = "office") {
-  const mine = room === "office";
-  hub.drawWall(room);
-  ctx.drawImage(floorCanvas(room), 0, Math.round(FLOOR_Y * S));
-  drawRoomWall(t, room);
-  // plants
-  SPRITES.plant.draw(438, 52);
-  if (mine) hub.drawTeamPlant(t);
-  // espresso machine: brews while a dev or the chief takes a coffee
-  const { frame, brewing } = coffeeState(t, mine);
-  ART.coffeemachine.draw(456, 44, { frame, brewing });
-  if (mine) SPRITES.sign.draw(454, 26);
-  if (!focusMode) hub.drawSeason(t);
-}
 // what hangs on the wall: chair rail, baseboard, the window and its sky, the trophies and the employee of the week,
 // the door (also painted on the right wall of the isometric view)
 export function drawRoomWall(t, room = "office", iso = false) {
@@ -47,10 +32,6 @@ export function drawRoomWall(t, room = "office", iso = false) {
   const dx = mine ? DOOR.x - 14 : 492;  // it opens when someone goes through (world/physics.js)
   drawDoorOpen(() => hub.doorSprite(room).draw(dx, 20), dx, 20, iso ? doorOpen(room, dx + 15) : 0);
   px(mine ? DOOR.x - 13 : 493, 10, 28, 8, "#f7f7f7"); text(mine ? `☕ REPOS ${hub.loungers.size}` : "← MON BUREAU", mine ? DOOR.x + 1 : 507, 10.6, "#081746", 4, "center");
-}
-export function coffeeState(t, mine = true) {
-  const brewing = mine && ([...ents.values()].some(e => e.pose === "coffee") || (chief.at === "coffee" && !chief.path.length && chief.coffeeUntil > 0));
-  return { brewing, frame: brewing ? Math.floor(t / 600) % 4 : 0 };
 }
 
 export let boardCards = [];  // card rectangles of the last frame, for dragging a ticket onto a free desk
@@ -114,27 +95,6 @@ function drawBoardAt(session, x0, y0, w, h) {
   });
 }
 
-export function drawCabinet(t, hover) {
-  const { x, y, w, h } = CAB;
-  const stored = Math.max(0, (mmx?.count || 0) - inTransit.entries), pending = Math.max(0, (mmx?.pending.length || 0) - inTransit.pending);
-  if (hover) px(x - 2, y - 14, w + 4, h + 16, "#fbaa08");
-  SPRITES.cabinet.draw(x - 1, y - 2);
-  for (let i = 0; i < 3; i++) {
-    const dy = y + 3 + i * 13.5, open = i === 1 && t < drawerUntil ? 3 : 0;
-    if (!open) continue;
-    px(x + 2, dy, w - 4, 11, "#2a2d38");
-    px(x + 2 - open, dy, w - 4 + open, 11, "#8a90a6");
-    px(x + 8 - open, dy + 4, 6, 2, "#c9ccd8");
-    px(x + 7 - open, dy + 1.5, 8, 2, "#f4f2ea");
-    if (open) for (let k = 0; k < 3; k++) px(x - 1 - open + k * 2, dy - 1.5, 1.5, 3, "#fff7b8");
-  }
-  // inbox tray on top: proposals waiting for approval
-  px(x + 2, y - 7, w - 4, 5, "#3a3a48");
-  for (let k = 0; k < Math.min(pending, 4); k++) px(x + 4 + k * 0.6, y - 6 - k * 1.2, w - 9, 1.6, k % 2 ? "#fff7b8" : "#f4f2ea");
-  text("MMX", x + w / 2, y - 14 - Math.min(pending, 4) * 1.2, "#d5eeff", 4.6, "center");
-  text(String(stored), x + w / 2, y + h + 1, "#adadad", 4.2, "center");
-  if (pending) { px(x + w - 3, y - 10, 6, 5, "#fbaa08"); text(String(pending), x + w, y - 10.4, "#1c1c24", 3.6, "center"); }
-}
 
 // a walker's step: the legs follow the ground covered (a step every STRIDE units, not a fixed beat: no sliding at any
 // speed), state: any object of the walker, kept from frame to frame. Its phase goes to drawPerson (opts.step).
@@ -233,16 +193,6 @@ function drawPersonPx(x, y, look, opts = {}) {
   }
 }
 
-// the desk bought for this spot, in its style (build.js); none: the dev works on a cardboard box
-export function drawDesk(d, ent, t) {
-  const st = hub.deskStyle(DESKS.indexOf(d));
-  if (!st) return hub.drawNoDesk(d, ent, t);
-  const wood = st.wood || hub.decor.office.wood;
-  drawDeskScreen(d, ent, t);
-  hub.monitorSprite(st.screen).draw(d.x - 10, d.y - 14);
-  hub.woodSprite("desk", wood).draw(d.x - 18, d.y - 3);
-  if (st.rgb) for (let i = 0; i < 12; i++) px(d.x - 17 + i * 2.8, d.y + 15.2, 2.8, 0.8, `hsl(${(i * 30 + t / 8) % 360} 90% 60%)`);  // gamer LED strip
-}
 // the screen of a desk's computer (16 × 10 at d.x - 8, d.y - 12): the dev's work, red on a failure, ✓ when delivered
 export function drawDeskScreen(d, ent, t) {
   const col = ent ? typeColor(ent.agent.type) : "#555";

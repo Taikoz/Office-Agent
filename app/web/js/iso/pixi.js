@@ -9,6 +9,7 @@
 import * as PIXI from "../vendor/pixi.min.js";
 import { S, ctx, cv, raw, withCtx } from "../core/core.js";
 import { artHook } from "../svg/base.js";
+import { NOGL, dcount } from "../gfx/debug.js";
 
 PIXI.BaseTexture.defaultOptions.scaleMode = PIXI.SCALE_MODES.NEAREST;
 const back = document.createElement("canvas"), world = document.createElement("canvas");
@@ -19,6 +20,7 @@ const backCtx = back.getContext("2d");
 let app = null, failed = false;
 function pixi() {
   if (app || failed) return app;
+  if (NOGL) { failed = true; return null; }  // ?nogl=1: the Canvas2D path, to compare
   try { app = new PIXI.Application({ view: world, width: cv.width, height: cv.height, backgroundAlpha: 0, antialias: false, resolution: 1, autoStart: false, sharedTicker: false }); }
   catch (e) { failed = true; console.warn("Agent Office: no WebGL, the isometric view is drawn on the canvas", e); }
   // the textures of images no longer drawn (another state, another scale) leave the GPU after ~30 s, not 2 minutes
@@ -65,7 +67,9 @@ export const PX = {
     for (const c of [back, world]) {
       c.style.display = "";
       if (c.style.width !== cv.style.width || c.style.height !== cv.style.height) { c.style.width = cv.style.width; c.style.height = cv.style.height; }
-      c.style.left = `${cv.offsetLeft}px`; c.style.top = `${cv.offsetTop}px`;
+      const left = `${cv.offsetLeft}px`, top = `${cv.offsetTop}px`;  // written only when it moved: each write costs a style pass
+      if (c.style.left !== left) c.style.left = left;
+      if (c.style.top !== top) c.style.top = top;
     }
     if (back.width !== cv.width || back.height !== cv.height) { back.width = cv.width; back.height = cv.height; backCtx.imageSmoothingEnabled = false; keepBack = false; }
     if (app.renderer.width !== cv.width || app.renderer.height !== cv.height) app.renderer.resize(cv.width, cv.height);
@@ -90,14 +94,16 @@ export const PX = {
     g.setTransform(1, 0, 0, 1, -bx, -by);
     artHook.emit = (img, x0, y0, dw, dh, flip) => {
       const m = g.getTransform(), sx = (flip ? -dw : dw) / (img.naturalWidth || img.width), sy = dh / (img.naturalHeight || img.height), ox = flip ? x0 + dw : x0;
-      const s = sprite(); s.texture = texFor(img); s.alpha = g.globalAlpha;
+      const s = sprite(); s.texture = texFor(img); s.alpha = g.globalAlpha; dcount("sprite");
       s.transform.setFromMatrix(M.set(m.a * sx, m.b * sx, m.c * sy, m.d * sy, m.a * ox + m.c * y0 + m.e + bx, m.b * ox + m.d * y0 + m.f + by));
       app.stage.addChild(s);
     };
     raw.drawn = false;
     try { withCtx(g, draw); } finally { artHook.emit = null; }
+    dcount("piece");
     if (raw.drawn) {  // painted by hand: over the images of the piece
       k.tex.frame = new PIXI.Rectangle(0, 0, bw, bh); k.tex.updateUvs(); k.tex.baseTexture.update();
+      dcount("upload"); dcount("upload_bytes", k.c.width * k.c.height * 4);  // the whole scratch canvas goes up again
       const s = sprite(); s.texture = k.tex; s.transform.setFromMatrix(M.set(1, 0, 0, 1, bx, by));
       app.stage.addChild(s);
     } else nScratch--;  // nothing painted: its canvas serves the next piece

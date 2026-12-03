@@ -32,7 +32,6 @@ export class Activity {
   dress(_l, opts, _t) { return opts; }     // the pose of someone here, adjusted (frame, arms…)
   after(_l, _t) {}                         // drawn over someone here (a cup, a book, a mic)
 }
-export const inArea = (r, x, y) => r && x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3];
 
 // used by modules loaded before this one, or written by another module (js/hub.js)
 provide({ get Activity() { return Activity; } });

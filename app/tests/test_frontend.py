@@ -16,14 +16,15 @@ from pathlib import Path
 JS = Path(__file__).resolve().parent.parent / "web" / "js"
 
 # the ratchet: today's numbers, lowered as the dependencies are turned around (web/js/README.md)
-HUB_NAMES_BASELINE = 353    # distinct names read or written through hub
-HUB_REFS_BASELINE = 1007    # hub.<name> occurrences in the code
-TOOL_TO_GAME_BASELINE = 92   # imports from the tool's folders into the game's
+HUB_NAMES_BASELINE = 348    # distinct names read or written through hub
+HUB_REFS_BASELINE = 984     # hub.<name> occurrences in the code
+TOOL_TO_GAME_BASELINE = 91   # imports from the tool's folders into the game's
+CTX_BASELINE = 279            # direct ctx.<…> calls in items/ and svg/ (art should draw through px/text/ART, not the raw canvas)
 
 TOOL = ("core", "agents", "apps", "ui")
 GAME = ("sims", "social", "world", "items", "rooms", "games", "activities", "incidents", "happenings")
 # modules any other may import, however early it loads: they import nothing of the scene, the game or the agents
-LEAVES = {"core/html.js": set(), "ui/prefs.js": {"save/flag.js", "save/slot.js"}, "world/catalog.js": {"save/slot.js"},
+LEAVES = {"core/html.js": set(), "gfx/debug.js": set(), "ui/prefs.js": {"save/flag.js", "save/slot.js"}, "world/catalog.js": {"save/slot.js"},
           "ui/feedback.js": {"hub.js", "save/flag.js", "save/slot.js", "core/html.js"}}
 
 IMPORT_RE = re.compile(r'^import\s+(?:(\{[^}]*\})|\*\s+as\s+\w+|\w+)?\s*(?:from\s+)?"([^"]+)";', re.M)
@@ -199,9 +200,8 @@ class FrontEndStructureTests(unittest.TestCase):
             got = {t for _, t in self.g.imports(leaf)}
             self.assertLessEqual(got, allowed, f"{leaf} must stay importable by any module: it imports {sorted(got - allowed)}")
 
-    def ratchet(self, what: str, now: int, baseline: int) -> None:
-        self.assertLessEqual(now, baseline, f"{what}: {now} > {baseline}. Import the name instead of going through hub "
-                             "(or move it to a module loaded earlier).")
+    def ratchet(self, what: str, now: int, baseline: int, fix: str = "Import the name instead of going through hub (or move it to a module loaded earlier).") -> None:
+        self.assertLessEqual(now, baseline, f"{what}: {now} > {baseline}. {fix}")
         self.assertEqual(now, baseline, f"{what} went down to {now}: lower its baseline in tests/test_frontend.py to lock the gain in.")
 
     def test_hub_ratchet(self) -> None:
@@ -209,6 +209,10 @@ class FrontEndStructureTests(unittest.TestCase):
                        for n in re.findall(r"(?<![\w$.])hub\.([\w$]+)", IMPORT_RE.sub("", code)))
         self.ratchet("names through hub", len(refs), HUB_NAMES_BASELINE)
         self.ratchet("hub references", sum(refs.values()), HUB_REFS_BASELINE)
+
+    def test_ctx_ratchet(self) -> None:
+        n = sum(len(re.findall(r"(?<![\w$.])ctx\.", code)) for mod, code in self.g.code.items() if mod.split("/")[0] in ("items", "svg"))
+        self.ratchet("direct ctx. calls in items/ and svg/", n, CTX_BASELINE, "Draw with px()/text()/ART (gfx/ will take them over), not the raw canvas.")
 
     def test_tool_to_game_ratchet(self) -> None:
         n = sum(1 for mod in self.g.code if mod.split("/")[0] in TOOL

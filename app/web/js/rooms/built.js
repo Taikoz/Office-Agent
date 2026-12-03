@@ -4,7 +4,6 @@ import { hub, provide } from "../hub.js";
 import { H, S, W, badge, chief, clip, ctx, curSession, cv, data, fillScreen, hash, px, roomSize, specialty, text } from "../core/core.js";
 import { SaveSlot } from "../save/slot.js";
 import { ART } from "../svg/base.js";
-import { SPRITES } from "../svg/sprites.js";
 import { SKY, drawTerraceSky, skyPhase, terraceWeatherVeil } from "../svg/sky.js";
 import { BOARD_INK } from "../svg/meeting.js";
 import { FLOOR_Y, bubble, drawPerson, headroom } from "../world/scene.js";
@@ -15,7 +14,7 @@ import { nameTag } from "../world/shop.js";
 import { doorSprite, drawWall, roomFloorCanvas } from "../world/decor.js";
 import { canvasPoint } from "../ui/panel.js";
 import { weather } from "../agents/events2.js";
-import { buy, drawBuyOverlay, drawBuyOverlayIso, drawRoomItems, hitItem, roomDepthItems } from "../world/build.js";
+import { buy, drawBuyOverlayIso, drawRoomItems, hitItem } from "../world/build.js";
 import { P, anchored } from "../iso/engine.js";
 import { drawRooftops, streetHaze } from "../iso/rooftops.js";
 import { isoItems, lampsOver, leftWallDecor } from "../iso/rooms.js";
@@ -156,19 +155,6 @@ class MeetingRoom extends BuiltRoom {
     // the screen's glare
     ctx.globalAlpha = 0.06; px(x + w * 0.62, y, 10, h, "#ffffff"); ctx.globalAlpha = 1;
     ctx.restore();
-  }
-  render(t) {
-    this.shell(t, "SALLE DE RÉUNION");
-    this.wallPieces(t);
-    // the table, the chairs, the team, by depth
-    const items = [{ y: 172, draw: () => ART.conftable.draw(124, 132) }, { y: 92, draw: () => ART.bigplant.draw(372, 68) }, { y: 92, draw: () => ART.bigplant.draw(204, 68) }];
-    for (const s of hub.MEET_SEATS) items.push({ y: s.y - 3, draw: () => ART.officechair.draw(s.x - 7, s.y - (s.y < 150 ? 17 : 14), { back: s.y > 150 }) });
-    hub.meeting.who.forEach((n, i) => { const l = loungers.get(n); if (!l || !hub.meeting.on) return; const s = hub.MEET_SEATS[i]; items.push({ y: s.y, draw: () => this.drawMate(l, s, i, t) }); });
-    if (hub.meeting.on) items.push({ y: 151, draw: () => this.drawChief(t) });
-    items.push(...roomDepthItems("meeting", t));
-    items.sort((a, b) => a.y - b.y).forEach(i => i.draw());
-    this.drawOver(t);
-    drawBuyOverlay("meeting", t);
   }
   drawMate(l, s, i, t) { drawPerson(s.x, s.y, l.look, { seated: true, back: s.back ?? s.y > 150, dir: s.face, frame: Math.floor(t / 400) + i, smile: true }); }
   drawChief(t, at = { x: 110, y: 151 }) { drawPerson(at.x, at.y, CHIEF_LOOK, { tux: true, arms: "baton", frame: Math.floor(t / 600), smile: true, dir: [1, 0] }); }
@@ -333,67 +319,6 @@ class TerraceRoom extends BuiltRoom {
       if (on) { ctx.globalAlpha = 0.35; px(x - 1.6, y - 1, 4.2, 4.4, col); ctx.globalAlpha = 1; }
       px(x - 0.2, y - 0.6, 0.6, 0.6, "#2a2a33"); px(x - 0.5, y, 1.4, 1.8, on ? col : "#c8c4bc");
     }
-  }
-  render(t) {
-    const { phase } = skyPhase(), st = SKY[phase], dark = phase === "night", dim = dark || phase === "dusk", season = hub.seasonNow(), gloomy = ["rain", "storm"].includes(hub.weather?.() || weather?.());
-    const party = !!dayState.party, lit = dim || party || gloomy, still = focusMode;
-    // sky: the hour and today's weather (svg/sky.js)
-    drawTerraceSky(t);
-    // the city, the railing, the deck
-    ART.city.draw(0, 22, { phase, blink: Math.floor(t / 700) % 2 });
-    ART.deck.draw(0, 72);
-    ART.railing.draw(0, 56, { night: dark });
-    text("TERRASSE", 200, 2, "#fbaa08", 6, "center");
-    ART.kiosk.draw(4, 12, { night: dim });
-    text("← BUREAU", 26, 25.2, "#fbaa08", 3.6, "center");
-    drawRoomItems("terrace", t, "rug");
-    // furniture and people, by depth
-    const grillOn = party || season === "été";
-    const items = [
-      { y: 86, draw: () => { ART.planter.draw(180, 64, { season }); ART.planter.draw(214, 64, { season }); } },
-      { y: 116, draw: () => {
-        ART.grill.draw(258, 86, { on: grillOn });
-        if (grillOn && !still) for (let i = 0; i < 4; i++) { const k = ((t / 1600) + i / 4) % 1; ctx.globalAlpha = 0.45 * (1 - k); px(266 + Math.sin(k * 6 + i) * 3, 92 - k * 26, 2.4 + k * 3, 2.4 + k * 3, "#e6e6ee"); ctx.globalAlpha = 1; }
-      } },
-      { y: 128, draw: () => ART.bar.draw(304, 72, { neon: lit }) },
-      { y: 130, draw: () => {
-        ART.chalkboard.draw(222, 104);
-        text("AFTERWORK", 237, 107.4, "#f2f2f2", 3.2, "center");
-        text(party ? "C'EST PARTI !" : "VEN. 17 H", 237, 112, party ? "#fbaa08" : "#cfe8d6", 3.2, "center");
-        text(grillOn ? "BBQ 🔥" : "🍻", 237, 116.6, "#ff9f43", 3.2, "center");
-      } },
-      ...[316, 334, 352].map(x => ({ y: 140, draw: () => ART.barstool.draw(x, 126) })),
-      { y: 144, draw: () => ART.pergola.draw(50, 70, { season }) },
-      { y: 186, draw: () => ART.olive.draw(370, 146, { season }) },
-      { y: 136, draw: () => ART.olive.draw(10, 96, { season }) },
-      { y: 196, draw: () => ART.parasol.draw(24, 128) },
-      { y: 187, draw: () => { SPRITES.beanbag.draw(150, 176); SPRITES.beanbag.draw(214, 178); } },
-      { y: 213, draw: () => ART.parasol.draw(304, 144) },
-      { y: 190, draw: () => ART.firepit.draw(181, 168, { lit: lit || season === "hiver", frame: still ? 0 : Math.floor(t / 160) % 3 }) },
-      ...[[284, 206, "#ff6b6b"], [316, 210, "#51cf66"], [348, 206, "#5aa9ff"]].map(([x, y, towel]) => ({ y: y + 16, draw: () => ART.chaise.draw(x, y, { towel }) })),
-      { y: 214, draw: () => ART.outsofa.draw(60, 178) },
-      { y: 216, draw: () => ART.lowtable.draw(94, 202, { lit }) },
-    ];
-    for (const l of loungers.values()) if (l.partyRoom === "terrace" && !l.path.length) {
-      const sp = TerraceRoom.SPOTS[(l.partySpot || 0) % TerraceRoom.SPOTS.length], x = sp.x, y = sp.y;
-      items.push({ y, draw: () => { drawPerson(x, y, l.look, { arms: Math.floor(t / 500 + hash(l.name)) % 2 ? "up" : "down", frame: Math.floor(t / 300), smile: true }); px(x + 4, y - 13, 2.5, 3, "#f4c430"); } });
-      items.push({ y: y + 0.1, draw: () => { badge(x, y + 2, nameTag(l.name), "#4090d7"); if (t < l.sayUntil) bubble(x, y - 24, l.say, "#f7f7f7", "#081746", l.name); } });
-    }
-    items.push(...roomDepthItems("terrace", t));
-    items.sort((a, b) => a.y - b.y).forEach(i => i.draw());
-    // the hour: darker at dusk and at night, then what shines
-    terraceWeatherVeil(t);
-    if (dim) { ctx.fillStyle = dark ? "rgba(8, 12, 40, .38)" : "rgba(40, 20, 60, .16)"; ctx.fillRect(0, Math.round(56 * S), cv.width, cv.height); }
-    this.strand(44, 16, 52, 72, 6, lit, t);
-    this.strand(174, 72, 304, 76, 18, lit, t);
-    this.strand(180, 57, 300, 57, 3, lit, t);
-    const glow = (x, y, r, col, a) => { ctx.globalAlpha = a; px(x - r, y - r, r * 2, r * 2, col); ctx.globalAlpha = 1; };
-    if (lit) { glow(348, 79, 9, "#ff5fa2", 0.12); glow(109, 205, 5, "#ffd27a", 0.18); }  // the neon, the lantern
-    if (lit || season === "hiver") glow(196, 177, 12, "#ff9f43", 0.14 + (still ? 0 : Math.sin(t / 120) * 0.03));  // the fire
-    hub.drawSeasonTerrace(t);  // seasons.js: snow, leaves, petals
-    terraceRain(t);  // the rain: streaks, rings on the deck (world/physics.js)
-    drawPartyOver("terrace", t);
-    drawBuyOverlay("terrace", t);
   }
   // the deck under the whole terrace: the 2D deck repeated (cached per scale)
   deckFloor() {

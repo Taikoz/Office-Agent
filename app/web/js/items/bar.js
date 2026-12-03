@@ -75,7 +75,7 @@ counter({ type: "barflap", name: "Passage de barman", price: 420, w: 12, d: 12, 
 /* ---------- the beer tap: pints from its keg; empty, change the keg ---------- */
 const pints = it => it.pints ?? KEG;
 new class extends Gadget {
-  isoState(it, t) { return { pouring: now() < (it.pourUntil || 0), empty: pints(it) <= 0, frame: Math.floor(t / 600) }; }
+  isoState(it, t) { return { pouring: now() < (it.pourUntil || 0), empty: pints(it) <= 0, frame: Math.floor(t / 600) % 3 }; }  // the art uses frame % 3: a bounded key, not a new image every 600 ms
   center(it) { return `<span class="muted">🛢️ ${pints(it)} / ${KEG} pintes dans le fût</span>`; }
 }({ type: "beertap", cat: "bar", name: "Tireuse à bière", price: 1200, room: "any", kind: "top", w: 12, d: 5, rots: 4, art: "isobeertap",
   desc: `Trois becs, une tour chromée, un égouttoir : se pose sur un comptoir. Un fût fait ${KEG} pintes ; vide, on le change (un fût plein dans la pièce, sinon § 60).`,
@@ -101,7 +101,7 @@ new class extends Gadget {
 
 /* ---------- on the counter: cocktails, the till ---------- */
 new class extends Gadget {
-  isoState(it, t) { return { shaking: now() < (it.shakeUntil || 0), frame: Math.floor(t / 150) }; }
+  isoState(it, t) { return { shaking: now() < (it.shakeUntil || 0), frame: Math.floor(t / 150) % 3 }; }  // the art uses frame % 3
 }({ type: "cocktailstation", cat: "bar", name: "Station à cocktails", price: 650, room: "any", kind: "top", w: 12, d: 7, rots: 4, art: "isococktail",
   desc: "Shaker, doseur, citrons verts, deux bouteilles et un verre à cocktail : se pose sur un comptoir. Avec une machine à glaçons dans la pièce, c'est encore meilleur.",
   styles: [{ id: "classique", name: "Classique", sw: "#c9ccd6" }],

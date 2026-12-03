@@ -2,22 +2,18 @@
 // the bought objects, the tournament slate, the chief when he takes a break.
 
 import { hub } from "../hub.js";
-import { H, S, W, badge, chief, ctx, px, roomSize, selected, text } from "../core/core.js";
-import { ART, shade } from "../svg/base.js";
-import { SPRITES } from "../svg/sprites.js";
-import { drawSky } from "../svg/sky.js";
+import { W, badge, chief, px, roomSize, selected, text } from "../core/core.js";
+import { ART } from "../svg/base.js";
 import { P, anchored } from "../iso/engine.js";
 import { isoItems, lampsOver, leftWallDecor } from "../iso/rooms.js";
 import { bubble, headroom } from "../world/scene.js";
 import { chiefLoungeWalk, drawChiefLounge, drawChiefLoungeOver } from "../world/chief.js";
-import { ACTS, Activity, inArea } from "../activities/base.js";
 import { drawLounger, loungeFloorCanvas, loungers, setView } from "../world/lounge.js";
 import { nameTag } from "../world/shop.js";
-import { decor, doorSprite, drawWall, drawWindow, woodSprite } from "../world/decor.js";
-import { drawTournament } from "../games/base.js";
-import { PAN, SEATS, TABLE, drawKitchenFx, drawTableTop, socialItems } from "../social/kitchen.js";
+import { decor, doorSprite, drawWall } from "../world/decor.js";
+import { PAN, TABLE, drawKitchenFx, drawTableTop } from "../social/kitchen.js";
 import { drawSocialOver } from "../social/people.js";
-import { buy, drawBuyOverlay, drawBuyOverlayIso, drawItem, drawRoomItems, hitItem, renderBuy, roomDepthItems, toggleBuy } from "../world/build.js";
+import { buy, drawBuyOverlayIso, drawRoomItems, hitItem, renderBuy, toggleBuy } from "../world/build.js";
 import { drawPartyOver, emptyLoungeText } from "../sims/days.js";
 import { Room } from "./base.js";
 import { doorOpen, drawDoorOpen } from "../world/physics.js";
@@ -46,41 +42,6 @@ class LoungeRoom extends Room {
       toast("CONSTRUCTION", `${d.label.slice(3)} : pas encore construite`, "Construis-la dans l'onglet 🏗️ Construction du mode achat.");
     }
     return true;
-  }
-  render(t) {
-    // room
-    drawWall("lounge");
-    px(0, 66, W, 4, "#081746");
-    ctx.drawImage(loungeFloorCanvas(), 0, Math.round(70 * S));
-    drawRoomItems("lounge", t, "rug");
-    px(0, 66.5, W, 3.5, "#1a2340"); px(0, 66.5, W, 0.6, "#2c3a66");  // baseboard
-    text("SALLE DE REPOS", 200, 4, "#fbaa08", 6, "center");
-    drawSky(100, 12, t); drawWindow("lounge", 94, 4); ART.glints.draw(94, 4);
-    doorSprite("lounge").draw(8, 20); text("← BUREAU", 23, 14, "#51cf66", 4, "center");
-    for (const a of ACTS) a.wall(t);  // dartboard, kitchen, TV (js/activities/)
-    woodSprite("bookshelf", decor.lounge.wood).draw(240, 28); drawRoomItems("lounge", t, "wall");
-    for (const d of LoungeRoom.DOORS) this.drawDoor(d);
-    drawTournament(t);
-    for (const [x, y] of [[372, 200], [6, 206], [140, 54]]) SPRITES.plant.draw(x - 2, y - 2);
-    ART.cornerrug.draw(30, 150);  // the beanbag corner
-    // furniture and people, depth-sorted
-    const items = ACTS.flatMap(a => a.furniture(t));
-    items.push(...socialItems(t), ...roomDepthItems("lounge", t));
-    items.push({ y: 70, draw: () => drawKitchenFx(t) });  // pan, flames, over the stove (build.js)
-    const here = [...loungers.values()].filter(l => !l.partyRoom);  // gone to the meeting room or the terrace (construct.js)
-    for (const l of here) items.push({ y: l.y, draw: () => drawLounger(l, t) });
-    if (chief.room === "lounge") items.push({ y: chief.ly, draw: () => drawChiefLounge(t) });
-    hub.partyItems?.(t, null, items);  // the devs of the other offices at our afterwork (social/netparty.js)
-    items.sort((a, b) => a.y - b.y).forEach(i => i.draw());
-    hub.partyOver?.(t, null);
-    for (const l of here) badge(l.x, l.y + (l.seated ? -3 : 2), nameTag(l.name), selected === `mate:${l.name}` ? "#fbaa08" : "#4090d7");
-    for (const l of here) hub.drawEmotion(l.name, l.x, l.y - (l.seated ? 20 : 25), t);
-    drawSocialOver(t);
-    if (chief.room === "lounge") drawChiefLoungeOver(t);
-    for (const l of here) if (t < l.sayUntil) bubble(l.x, l.y - (l.seated ? 22 : 24), l.say, "#f7f7f7", "#081746", l.name);
-    if (!here.length) text(emptyLoungeText(), W / 2, 150, "#d5eeff", 5, "center");
-    drawPartyOver("lounge", t);
-    drawBuyOverlay("lounge", t);
   }
   hit(x, y) {
     if (this.doorAt({ x, y })) return "room-door";  // taken by click()

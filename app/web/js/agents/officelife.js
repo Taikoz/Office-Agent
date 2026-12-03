@@ -2,7 +2,7 @@
 // day/night light following the real hour.
 
 import { hub, provide } from "../hub.js";
-import { DESKS, LANE, S, aisle, chief, ctx, curSession, cv, ents, fromDesk, px, text, toDesk } from "../core/core.js";
+import { aisle, chief, curSession, DESKS, ents, fromDesk, LANE, px, text, toDesk } from "../core/core.js";
 import { view } from "../world/lounge.js";
 import { cake, stepCake } from "./events2.js";
 import { clockNow } from "../sims/days.js";
@@ -83,18 +83,6 @@ function nightLevel() {
   if (h >= 6 && h < 8) return 0.5 * (8 - h) / 2;
   return 0.5;
 }
-function drawNight() {
-  const n = focusMode ? 0 : nightLevel();
-  if (!n) return;
-  ctx.fillStyle = `rgba(6, 10, 40, ${n})`; ctx.fillRect(0, 0, cv.width, cv.height);
-  for (const e of ents.values()) {
-    if (e.leaving || e.queued) continue;
-    const x = e.desk.x * S, y = (e.desk.y - 4) * S, r = 34 * S;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, `rgba(255, 214, 120, ${n * 0.55})`); g.addColorStop(1, "rgba(255, 214, 120, 0)");
-    ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
-  }
-}
 
 // used by modules loaded before this one, or written by another module (js/hub.js)
-provide({ get drawNight() { return drawNight; }, get nightLevel() { return nightLevel; }, get drawReviewSign() { return drawReviewSign; }, get pairBubble() { return pairBubble; }, get standup() { return standup; }, get standupBack() { return standupBack; }, get stepOfficeLife() { return stepOfficeLife; } });
+provide({ get nightLevel() { return nightLevel; }, get drawReviewSign() { return drawReviewSign; }, get pairBubble() { return pairBubble; }, get standup() { return standup; }, get standupBack() { return standupBack; }, get stepOfficeLife() { return stepOfficeLife; } });

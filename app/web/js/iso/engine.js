@@ -13,6 +13,7 @@ import { hub, provide } from "../hub.js";
 import { H, S, W, ctx, cv, roomSize } from "../core/core.js";
 import { shade } from "../svg/base.js";
 import { PX } from "./pixi.js";
+import { dcount, dtime } from "../gfx/debug.js";
 
 let isoNow = null;  // the view while a room is drawn in isometric view (anchored() moves the 2D drawings then)
 // The back layer (the shell, what hangs on the walls, the rugs, the shadows and the lights on them) changes slowly but
@@ -40,7 +41,7 @@ class IsoView {
     this.regions = []; isoNow = this;
     const t = performance.now(), key = `${room}|${this.cam.x}|${this.cam.y}|${this.z}|${cv.width}|${cv.height}|${hub.decor?.[room]?.wall}|${hub.decor?.[room]?.floor}`;
     backPass.keep = PX.on && key === backPass.key && t - backPass.at < BACK_EVERY && !hub.buy?.on;
-    if (!backPass.keep) { backPass.key = key; backPass.at = t; }
+    if (!backPass.keep) { backPass.key = key; backPass.at = t; dcount("back"); }
     backPass.n = 0;
     const layered = PX.begin(this.cam, this.z, backPass.keep);
     ctx.setTransform(this.z, 0, 0, this.z, -this.cam.x * this.z * S, -this.cam.y * this.z * S);
@@ -162,7 +163,8 @@ class IsoView {
   // items: { fp: [x0, y0, x1, y1] } (a footprint) or { pt: [x, y] } (someone, something small), and draw(); a piece
   // entirely behind another one (lower x or lower y) is drawn first; someone standing in a footprint is on it
   drawSorted(items) {
-    const n = items.length, box = it => it.fp || [it.pt[0], it.pt[1], it.pt[0], it.pt[1]];
+    let drawn = 0;
+    const t0 = performance.now(), n = items.length, box = it => it.fp || [it.pt[0], it.pt[1], it.pt[0], it.pt[1]];
     const B = items.map(box), mid = B.map(b => (b[0] + b[2]) / 2 + (b[1] + b[3]) / 2);
     const before = (i, j) => {  // i must be drawn before j
       const a = B[i], b = B[j];
@@ -184,9 +186,10 @@ class IsoView {
       if (best < 0) for (let i = 0; i < n; i++) if (!done[i] && (best < 0 || indeg[i] < indeg[best] || (indeg[i] === indeg[best] && mid[i] < mid[best]))) best = i;  // a cycle: the least blocked
       done[best] = true; for (const j of out[best]) indeg[j]--;
       const b = B[best]; PX.pieceTint = hub.spriteTint ? hub.spriteTint((b[0] + b[2]) / 2, (b[1] + b[3]) / 2) : 0xffffff;  // its light (iso/rooms.js)
-      PX.piece(items[best].box || this.boxOf(b, items[best]), items[best].draw);
+      const d0 = performance.now(); PX.piece(items[best].box || this.boxOf(b, items[best]), items[best].draw); drawn += performance.now() - d0;
     }
     PX.pieceTint = 0xffffff;
+    dtime("sort", performance.now() - t0 - drawn); dcount("sorted", n);  // the ordering only, not the drawing of the pieces
   }
   // where a piece may draw on the screen: its footprint up to h (people: their height and some room for what they hold)
   boxOf([x0, y0, x1, y1], it) {

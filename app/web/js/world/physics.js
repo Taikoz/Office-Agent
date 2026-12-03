@@ -19,9 +19,8 @@ import { focusMode } from "../ui/prefs.js";
 import { defOf, itemsIn, styleOf } from "./catalog.js";
 
 const FY = 70;
-// through the hub, not imported: this module is loaded by the rooms' drawing early, before the shop (world/build.js)
 const lampLit = it => it.on === true || (it.on == null && night() > 0);  // items/lamp.js
-const brewingNow = () => [...ents.values()].some(e => e.pose === "coffee") || (chief.at === "coffee" && !chief.path.length && chief.coffeeUntil > 0);  // world/scene.js coffeeState
+const brewingNow = () => [...ents.values()].some(e => e.pose === "coffee") || (chief.at === "coffee" && !chief.path.length && chief.coffeeUntil > 0);
 const center = it => { const [x0, y0, x1, y1] = footOf(it); return [(x0 + x1) / 2, (y0 + y1) / 2]; };
 const rnd = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };  // a fixed random per index
 const wx = () => (typeof hub.weather === "function" ? hub.weather() : "clear");

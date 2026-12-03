@@ -5,7 +5,6 @@ import { hub, provide } from "../hub.js";
 import { CHIEF_NAME, chief, px } from "../core/core.js";
 import { SaveSlot } from "../save/slot.js";
 import { ART } from "../svg/base.js";
-import { anchored } from "../iso/engine.js";
 import { crewAdd, mate } from "../sims/crew.js";
 import { loungers, pick, sendTo } from "../world/lounge.js";
 import { canAfford, fmtSim, spend } from "../sims/money.js";
@@ -220,12 +219,6 @@ export function drawSteam(t) {
     const size = (s.big ? 2.6 : 1.4) + k * (s.big ? 3 : 1.6), c = s.dark ? `rgba(40,36,48,${0.75 * (1 - k)})` : `rgba(245,245,255,${0.6 * (1 - k)})`;
     panAt(() => px(s.x + Math.sin(k * 6 + s.x) * 1.5 - size / 2, s.y - k * (s.big ? 26 : 14) - size / 2, size, size, c));  // over the pan
   }
-}
-// furniture of the depth-sorted list: the table (with the dish and the plates) and its stools
-export function socialItems(t) {
-  const items = SEATS.map(s => ({ y: s.y - (s.back ? -1 : 1), draw: () => ART.stool.draw(s.x - 4, s.y - (s.back ? 4 : 5)) }));
-  items.push({ y: TABLE.y + 8, draw: () => { ART.table.draw(TABLE.x, TABLE.y, { w: TABLE.w, h: TABLE.h }); drawTableTop(t); } });
-  return items;
 }
 // what is on the dining table: the dish, the plates of the people eating (also on the isometric table, rooms/lounge.js)
 export function drawTableTop(t) {

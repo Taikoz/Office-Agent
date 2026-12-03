@@ -1,7 +1,8 @@
 // Comfort: keyboard shortcuts and their help (?), focus mode (no ambient animation), seasonal decor.
 
 import { hub, provide } from "../hub.js";
-import { W, booted, chief, ents, px } from "../core/core.js";
+import { DOOR, W, booted, chief, ents, px, roomSize } from "../core/core.js";
+import { anchored } from "../iso/engine.js";
 import { focusMode, setFocusMode } from "./prefs.js";
 import { ART } from "../svg/base.js";
 import { view } from "../world/lounge.js";
@@ -64,23 +65,24 @@ function season() {
   if (m === 1) return "galette";
   return null;
 }
-function drawSeason(t) {
-  const s = season();
-  if (s === "halloween") {
-    for (const [x, y] of [[432, 60], [274, 84], [30, 282]]) {  // pumpkins, lit inside
-      const glow = Math.floor(t / 400 + x) % 3 ? 1 : 0;
-      ART.pumpkin.draw(x - 5, y - 7, { glow: !!glow });
-    }
-    ART.cobweb.draw(0, 0);
-    ART.cobweb.draw(W - 14, 0, {}, { flip: true });
+// the season in the isometric office (rooms/office.js renderIso): what hangs on the back wall (drawn in the wall's 2D
+// strip, G.onBackWall), and what stands on the floor, sorted in depth with the furniture and the people
+export function seasonWall() {
+  const s = focusMode ? null : season();
+  if (s === "halloween") { ART.cobweb.draw(0, 0); ART.cobweb.draw(W - 14, 0, {}, { flip: true }); }
+  else if (s === "noel") for (let i = 0; i < 36; i++) px(24 + i * 9, 6 + (i % 2), 6, 1.2, i % 2 ? "#ff6b6b" : "#51cf66");  // garland along the wall's top
+}
+export function seasonPieces(t, items) {
+  const s = focusMode ? null : season();
+  if (!s) return;
+  const put = (x, y, draw) => items.push({ pt: [x, y], draw: () => anchored(x, y, draw) });
+  if (s === "halloween") {  // pumpkins, lit inside: by the door, by the podium, front left
+    for (const [x, y] of [[DOOR.x - 26, 80], [262, 90], [30, roomSize("office").h - 18]])
+      put(x, y, () => ART.pumpkin.draw(x - 5, y - 7, { glow: !!(Math.floor(t / 400 + x) % 3) }));
   } else if (s === "noel") {
-    const blink = Math.floor(t / 400) % 2;
-    ART.tree.draw(426, 36, { blink });
-    for (let i = 0; i < 10; i++) px(372 + i * 5, 7 + (i % 2), 3, 1.2, i % 2 ? "#ff6b6b" : "#51cf66");  // garland over the window
-    for (let i = 0; i < 26; i++) px((i * 23 + t / 60) % 560, (i * 37 + t / 40) % 66, 0.8, 0.8, "#ffffff");  // snow in the room's top
-  } else if (s === "galette") {
-    ART.galette.draw(265, 76.4);
-  }
+    const x = DOOR.x - 52, y = 82;
+    put(x, y, () => ART.tree.draw(x - 8, y - 25, { blink: Math.floor(t / 400) % 2 }));
+  } else if (s === "galette") put(265, 80, () => ART.galette.draw(259, 76.4));
 }
 // drawn over the people: the Halloween bat, the chief's crown for the galette
 export function drawSeasonOver(t) {
@@ -94,4 +96,4 @@ export function drawSeasonOver(t) {
 }
 
 // used by modules loaded before this one, or written by another module (js/hub.js)
-provide({ get closeOverlays() { return closeOverlays; }, get drawSeason() { return drawSeason; } });
+provide({ get closeOverlays() { return closeOverlays; } });

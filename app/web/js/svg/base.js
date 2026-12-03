@@ -9,6 +9,7 @@
 //                     a shadow under it (people, Brume, Biscuit)
 
 import { S, ctx } from "../core/core.js";
+import { dcount } from "../gfx/debug.js";
 
 // rect helper: R(x, y, w, h, color, extra attributes)
 export const R = (x, y, w, h, c, more = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"${more}/>`;
@@ -65,7 +66,7 @@ export class SvgArt {
     if (img) { imgs.delete(key); imgs.set(key, img); }  // the most recently used last: the cache forgets the unused ones
     else {
       if (imgs.size >= SvgArt.MAX) { let k = 0; for (const old of imgs.keys()) { imgs.delete(old); if (++k >= SvgArt.MAX / 10) break; } }  // the least recently used go (a clock's seconds), not the whole cache
-      img = new Image(); img.decoding = "async";
+      img = new Image(); img.decoding = "async"; dcount("raster", 1, this.name);
       const el = img;
       if (window.createImageBitmap) el.onload = () => createImageBitmap(el).then(bm => {  // the SVG document let go
         if (imgs.get(key) === el) imgs.set(key, bm);
