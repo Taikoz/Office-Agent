@@ -15,6 +15,7 @@ import { shade } from "../svg/base.js";
 import { PX } from "./pixi.js";
 import { dcount, dtime } from "../gfx/debug.js";
 import { rasterTier } from "../gfx/raster.js";
+import { depthOrder } from "../gfx/depth.js";
 
 let isoNow = null;  // the view while a room is drawn in isometric view (anchored() moves the 2D drawings then)
 // The back layer (the shell, what hangs on the walls, the rugs, the shadows and the lights on them) changes slowly but
@@ -41,7 +42,7 @@ class IsoView {
     this.room = room; this.cam = this.cams.get(room) || this.cams.set(room, this.center()).get(room); this.clampCam();
     this.regions = []; isoNow = this;
     const t = performance.now(), key = `${room}|${this.cam.x}|${this.cam.y}|${this.z}|${cv.width}|${cv.height}|${hub.decor?.[room]?.wall}|${hub.decor?.[room]?.floor}`;
-    backPass.keep = PX.on && key === backPass.key && t - backPass.at < BACK_EVERY && !hub.buy?.on;
+    backPass.keep = key === backPass.key && t - backPass.at < BACK_EVERY && !hub.buy?.on;
     if (!backPass.keep) { backPass.key = key; backPass.at = t; dcount("back"); }
     backPass.n = 0;
     rasterTier(this.z);  // the art rasterized for this zoom (gfx/raster.js)
@@ -70,7 +71,7 @@ class IsoView {
   // what is painted behind the world: the floor, the walls, the sky (the back layer, iso/pixi.js)
   back(fn) {
     const i = backPass.n++;
-    if (backPass.keep && PX.on) { this.regions.push(...(backPass.regions[i] || [])); return; }  // drawn on an earlier frame
+    if (backPass.keep) { this.regions.push(...(backPass.regions[i] || [])); return; }  // drawn on an earlier frame
     const n = this.regions.length, b0 = performance.now(), out = PX.back(fn); dtime("back", performance.now() - b0);
     backPass.regions[i] = this.regions.slice(n);
     return out;
@@ -179,14 +180,8 @@ class IsoView {
       if (ahead && !behind) return false;
       return mid[i] + (items[i].bias || 0) < mid[j] + (items[j].bias || 0);
     };
-    const indeg = new Array(n).fill(0), out = items.map(() => []);
-    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { if (before(i, j)) { out[i].push(j); indeg[j]++; } else { out[j].push(i); indeg[i]++; } }
-    const done = new Array(n).fill(false);
-    for (let k = 0; k < n; k++) {
-      let best = -1;
-      for (let i = 0; i < n; i++) if (!done[i] && indeg[i] === 0 && (best < 0 || mid[i] < mid[best])) best = i;
-      if (best < 0) for (let i = 0; i < n; i++) if (!done[i] && (best < 0 || indeg[i] < indeg[best] || (indeg[i] === indeg[best] && mid[i] < mid[best]))) best = i;  // a cycle: the least blocked
-      done[best] = true; for (const j of out[best]) indeg[j]--;
+    // the order (gfx/depth.js): the pairs of furniture kept from frame to frame, only those with people compared again
+    for (const best of depthOrder(items, B, mid, before)) {
       const b = B[best]; PX.pieceTint = hub.spriteTint ? hub.spriteTint((b[0] + b[2]) / 2, (b[1] + b[3]) / 2) : 0xffffff;  // its light (iso/rooms.js)
       const d0 = performance.now(); PX.piece(items[best].box || this.boxOf(b, items[best]), items[best].draw); drawn += performance.now() - d0;
     }

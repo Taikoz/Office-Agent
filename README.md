@@ -26,7 +26,7 @@ From then on the office opens by itself when a session launches a subagent. No a
 
 ## Requirements
 
-- Claude Code with plugin support, **Python 3.9+** (`python3`, `python` or `py -3`) and a web browser.
+- Claude Code with plugin support, **Python 3.9+** (`python3`, `python` or `py -3`) and a web browser with WebGL (hardware acceleration on).
 - Optional, to launch agents from the office: a graphical terminal (gnome-terminal, konsole, xterm; Terminal on macOS; a console on Windows with the native `claude.exe`).
 - **Windows:** install [Git for Windows](https://git-scm.com/download/win) and [Python](https://www.python.org/downloads/) (tick "Add python.exe to PATH") before the plugin. The built-in terminal app is Linux/macOS only.
 

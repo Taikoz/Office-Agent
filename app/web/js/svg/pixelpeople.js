@@ -15,6 +15,10 @@ import { hub } from "../hub.js";
 const PX = 1.6;                                   // sprite pixels per scene unit
 const BOX = { x: -13, y: -41, w: 26, h: 50 };     // the IsoAvatar box with its margin, in units
 const CW = Math.round(BOX.w * PX), CH = Math.round(BOX.h * PX);
+// the composed frames, and where the feet are in them: the isometric view scales them by a whole number of screen
+// pixels per sprite pixel around that point (iso/pixi.js)
+export const pixelFrames = new WeakSet();
+export const FRAME_FEET = { x: CW / 2, y: Math.round(-BOX.y * PX) };
 // the crops of a face and of a bust (figures.js PORTRAIT_BOX / BUST_BOX) for these proportions: a bigger head
 export const PORTRAIT_BOX = "-7.6 -30.6 15.2 14.4", BUST_BOX = "-9.5 -31 19 20";
 
@@ -200,6 +204,7 @@ function compose(s, rot, shadow) {
     const [hx, hy] = a[p.anchor] || a.hand;
     g.drawImage(props, p.x + k * p.w, 0, p.w, p.h, ox + hx - p.grip[0], oy + seatY + hy - p.grip[1], p.w, p.h);
   }
+  pixelFrames.add(c);
   return remember(frames, key, c);
 }
 

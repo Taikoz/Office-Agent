@@ -9,6 +9,7 @@
 | No devs appear | Only sessions active in the last `window_minutes` are shown. After `/clear`, only new activity appears. Check that the project isn't listed in `exclude`. |
 | "No graphical terminal available" when launching an agent | Install one of the terminals listed in [Requirements](../README.md#requirements). On Windows, use the native Claude Code build (`claude.exe`). |
 | **🚀 Lancer** (launch) fails after a server restart | Reload the page (F5). The security token changes each time the server starts. |
+| "Le bureau a besoin de WebGL" (the office needs WebGL) | Turn hardware acceleration on in the browser (Chrome: Settings → System), restart it and reload the page. Check `chrome://gpu`: WebGL must not be disabled. |
 | Notifications don't show up | Click **🔔 ALERTES** and allow notifications for `127.0.0.1` in your browser. |
 
 Useful commands (on Windows, replace `python3` with `python` or `py -3`):

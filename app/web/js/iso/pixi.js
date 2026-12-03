@@ -4,7 +4,8 @@
 //  - the scene's canvas on top: bubbles, names, moods, effects, and the pointer (it takes the clicks).
 // A piece of the world is captured while its usual drawing code runs: every SVG image it draws (svg/base.js artHook)
 // becomes a sprite with the canvas transform of that moment; what it paints by hand (px, text: a screen, a cup) lands
-// on a small canvas of its own, a sprite over it. Without WebGL, the pieces are drawn on the scene's canvas as before.
+// on a small canvas of its own, a sprite over it. WebGL is required: without it the room shows a message instead
+// (rooms/base.js; ?nogl=1 shows it).
 // The images live in the runtime atlas (gfx/atlas.js): a few big textures, a new image uploaded alone and once. A
 // piece's own canvas goes up to the GPU only when what it painted changed (gfx/trace.js: the same calls as last frame
 // on the same canvas, the same pixels).
@@ -15,6 +16,7 @@ import { artHook, artKey } from "../svg/base.js";
 import { DEBUG, NOGL, dcount } from "../gfx/debug.js";
 import { atlasFlush, atlasFrame, atlasLost, atlasTex } from "../gfx/atlas.js";
 import { tracer } from "../gfx/trace.js";
+import { FRAME_FEET, pixelFrames } from "../svg/pixelpeople.js";
 
 PIXI.BaseTexture.defaultOptions.scaleMode = PIXI.SCALE_MODES.NEAREST;
 const back = document.createElement("canvas"), world = document.createElement("canvas");
@@ -25,9 +27,9 @@ const backCtx = back.getContext("2d");
 let app = null, failed = false;
 function pixi() {
   if (app || failed) return app;
-  if (NOGL) { failed = true; return null; }  // ?nogl=1: the Canvas2D path, to compare
+  if (NOGL) { failed = true; return null; }  // ?nogl=1: as without WebGL (the message)
   try { app = new PIXI.Application({ view: world, width: cv.width, height: cv.height, backgroundAlpha: 0, antialias: false, resolution: 1, autoStart: false, sharedTicker: false }); }
-  catch (e) { failed = true; console.warn("Agent Office: no WebGL, the isometric view is drawn on the canvas", e); }
+  catch (e) { failed = true; console.warn("Agent Office: no WebGL, the office cannot be drawn", e); }
   // the textures of images no longer drawn (another state, another scale) leave the GPU after ~30 s, not 2 minutes
   if (app?.renderer.textureGC) { app.renderer.textureGC.maxIdle = 900; app.renderer.textureGC.checkCountMax = 300; }
   return app;
@@ -65,6 +67,18 @@ function scratchCanvas(w, h) {
   return k;
 }
 
+// the team's pixel art: a whole number of screen pixels per sprite pixel, the same across and down, the feet kept
+// where they were, the corner on a screen pixel (every pixel of the sprite the same width)
+function pixelPerfect() {
+  const z = app.stage.scale.x, kx = Math.abs(M.a) * z, ky = M.d * z, n = Math.max(1, Math.round(ky));
+  const fx = n / kx, fy = n / ky;
+  if (!isFinite(fx) || !isFinite(fy)) return;
+  const ax = FRAME_FEET.x, ay = FRAME_FEET.y, lx = M.a * ax + M.tx, ly = M.d * ay + M.ty;  // the feet, in the stage
+  M.a *= fx; M.d *= fy; M.tx = lx - M.a * ax; M.ty = ly - M.d * ay;
+  const sx = z * M.tx + app.stage.position.x, sy = z * M.ty + app.stage.position.y;
+  M.tx += (Math.round(sx) - sx) / z; M.ty += (Math.round(sy) - sy) / z;
+}
+
 export const PX = {
   tint: 0xffffff,       // the colour of the hour (iso/rooms.js: warm at sunset)
   pieceTint: 0xffffff,  // the light of the piece being drawn (iso/engine.js drawSorted, iso/rooms.js spriteTint)
@@ -94,10 +108,9 @@ export const PX = {
     return true;
   },
   // what is painted behind the world
-  back(fn) { return this.on ? withCtx(backCtx, fn) : fn(); },
+  back(fn) { return withCtx(backCtx, fn); },
   // one piece of the world; box: where it can draw on the screen (scene units), for its own canvas
   piece(box, draw) {
-    if (!this.on) return draw();
     const bx = Math.floor(box.x * S), by = Math.floor(box.y * S), bw = Math.ceil(box.w * S) + 2, bh = Math.ceil(box.h * S) + 2;
     const k = scratchCanvas(bw, bh), g = k.g, first = app.stage.children.length;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, bw, bh); g.globalAlpha = 1;
@@ -105,7 +118,9 @@ export const PX = {
     artHook.emit = (img, x0, y0, dw, dh, flip) => {
       const m = g.getTransform(), sx = (flip ? -dw : dw) / (img.naturalWidth || img.width), sy = dh / (img.naturalHeight || img.height), ox = flip ? x0 + dw : x0;
       const s = sprite(); s.texture = texFor(img); s.alpha = g.globalAlpha; dcount("sprite");
-      s.transform.setFromMatrix(M.set(m.a * sx, m.b * sx, m.c * sy, m.d * sy, m.a * ox + m.c * y0 + m.e + bx, m.b * ox + m.d * y0 + m.f + by));
+      M.set(m.a * sx, m.b * sx, m.c * sy, m.d * sy, m.a * ox + m.c * y0 + m.e + bx, m.b * ox + m.d * y0 + m.f + by);
+      if (pixelFrames.has(img) && !m.b && !m.c) pixelPerfect();
+      s.transform.setFromMatrix(M);
       app.stage.addChild(s);
     };
     raw.drawn = false; k.tr.reset();

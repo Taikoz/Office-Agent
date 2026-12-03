@@ -1,7 +1,7 @@
 # gfx/ — the graphics engine (in progress)
 
 The home of the rendering engine that will replace the per-frame capture of Canvas2D calls (`iso/pixi.js`) with a retained Pixi scene.
-Done so far: the measuring tools (phase 0), the runtime atlas (phase 1), rasterization by zoom tier (phase 2) the cached terrace backdrop (phase 3) and uploads of hand-painted pieces only when they change (phase 5, first part).
+Done so far: the measuring tools (phase 0), the runtime atlas (phase 1), rasterization by zoom tier (phase 2) the cached terrace backdrop (phase 3) uploads of hand-painted pieces only when they change (phase 5, first part), the incremental depth order (phase 4), whole-pixel scaling of the team (phase 6, first part) and WebGL made required (phase 8, first part).
 
 | File | Role |
 |---|---|
@@ -10,6 +10,11 @@ Done so far: the measuring tools (phase 0), the runtime atlas (phase 1), rasteri
 | `raster.js` | Leaf. The art is rasterized at S × a zoom tier {0.75, 1, 1.5, 2}: the largest tier under the camera zoom, so an image is shown at 1 to ~1.5× and never shrunk (its thin outlines stay); hysteresis of 3 % around each boundary. `rasterTier(z)` (called by `iso/engine.js` each frame), `raster.tier`. The team's pixel-art frames are fixed-size canvases, not concerned. A scale change (tier, auto quality) no longer empties the SVG cache: the old images go as the least recently used, and the previous image is shown while the new one decodes. |
 | `pancache.js` | `PanCache`: an expensive drawing that rarely changes kept as an image of the screen with a margin; copied while its key and the zoom stay the same and the camera moves less than the margin, drawn again otherwise. `exact`: copied only at a whole number of pixels (for what meets a live drawing). Let go after 10 s unused and when the tab sleeps. Used for the terrace's neighbouring roofs and our building's facades (`iso/rooftops.js`): a back-layer redraw there went from ~9.3 ms to ~0.6 ms (day) / 1.4 ms (night) at rest. The office and break room backs cost under 1 ms and are not cached. |
 | `trace.js` | Leaf. `tracer(g)`: a proxy of a canvas context that folds every call and property set (with its arguments) into one number. `iso/pixi.js` paints each hand-painted piece through it: the same number on the same canvas as last frame means the same pixels, so its texture does not go up to the GPU again. A gradient, pattern, Path2D or canvas argument makes the trace unknown (uploaded every frame, as before). In the furnished demo office: ~4 uploads and 2.2 MB per frame → 0.07 and 3 KB; with every upload forced, the rendered frames are byte-identical. Scratch canvases far too big for their piece for a second shrink back. `?debug=1`: `window.__px` (the Pixi app and the scratch canvases). |
+| `depth.js` | `depthOrder(items, B, mid, before)`: the depth order of a room's pieces, the same as comparing every pair (iso/engine.js `drawSorted`), but the pairs of pieces with a footprint are kept while every footprint, height and bias is unchanged, in the same order; only the pairs with people and pets are compared again; the free piece nearest the back comes from a heap. 124 pieces: 0.92 → 0.41 ms. `?debug=1&depthcheck=1` sorts every frame the old way too and counts differences (`depth_mismatch`): 0 over 300 frames. |
+
+**The team at whole pixels** (`iso/pixi.js` `pixelPerfect`, `svg/pixelpeople.js` `pixelFrames` / `FRAME_FEET`): a composed frame of the team is drawn at a whole number of screen pixels per sprite pixel, the same across and down, scaled around the feet, its corner on a screen pixel. Their size on screen follows the zoom in steps (at the default zoom they are ~13 % smaller than before).
+
+**WebGL required**: the Canvas2D fallback is gone; without WebGL a room shows "Le bureau a besoin de WebGL" and how to turn hardware acceleration on (`rooms/base.js`). `?nogl=1` shows that message.
 
 Rules:
 - Art draws through `px()` / `text()` / `ART`, not the raw `ctx`: the direct `ctx.` calls in `items/` and `svg/` are counted by a ratchet in `tests/test_frontend.py` and can only go down.

@@ -4,7 +4,7 @@
 //   dtime("sort", ms)          time spent in a step this frame, shown as ms per frame
 //   frameDone(ms)              a frame was drawn in ms (main.js)
 //   gauge("atlas pages", n)     a level, shown as it is now
-// ?nogl=1 draws the isometric view without WebGL (the Canvas2D path), to compare.
+// ?nogl=1 acts as if WebGL were missing (the office shows its message).
 
 const params = new URLSearchParams(location.search);
 export const DEBUG = params.has("debug");
@@ -50,7 +50,6 @@ function render() {
     `sort ${fmt(pf["sort ms"] || 0)} ms  ${fmt(pf.sorted || 0)} pieces   back redraw/s ${fmt(ps.back || 0)} (${fmt(ps.back ? (pf["back ms"] || 0) * last.fps / ps.back : 0)} ms)`,
     `pieces/frame ${fmt(pf.piece || 0)}  sprites ${fmt(pf.sprite || 0)}  textures ${fmt(pf.textures || 0)}`,
     `atlas ${last.gauges["atlas pages"] ?? 0} pages  ${fmt(last.gauges["atlas fill %"] || 0)} % full  evictions ${last.gauges["atlas evictions"] || 0}  own textures/s ${fmt(ps.own_texture || 0)}`,
-    NOGL ? "?nogl=1: Canvas2D path" : "",
   ].filter(Boolean).join("\n");
 }
 if (DEBUG) { setInterval(tick, 1000); window.__gfx = last; }
