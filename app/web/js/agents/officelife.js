@@ -5,8 +5,8 @@ import { hub, provide } from "../hub.js";
 import { DESKS, LANE, S, aisle, chief, ctx, curSession, cv, ents, fromDesk, px, text, toDesk } from "../core/core.js";
 import { view } from "../world/lounge.js";
 import { cake, stepCake } from "./events2.js";
-import { focusMode } from "../ui/ux.js";
 import { clockNow } from "../sims/days.js";
+import { focusMode } from "../ui/prefs.js";
 
 /* stand-up: the main session plans (TodoWrite, plan mode) → the seated devs gather in front of the board */
 const STANDUP_RE = /TodoWrite|plan/i, STANDUP_SPOTS = () => [24, 48, 72, 96, 120, 144, 168, 186].map(x => ({ x: hub.BOARD_AT.x + x, y: 80 }));  // in front of the board

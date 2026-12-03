@@ -11,9 +11,9 @@ import { hub } from "../hub.js";
 import { OsApp } from "./base.js";
 import { osApp, renderChiefOs, setOsApp } from "../ui/chiefos.js";
 import { ago2, launchWith } from "../ui/gitlab.js";
-import { toast } from "../sims/progress.js";
 import { SaveSlot } from "../save/slot.js";
 import { inProject, projectBarHtml, sentryFiltered } from "../ui/project.js";
+import { toast } from "../ui/feedback.js";
 
 let st = null, data = null, dash = null, loading = false, dashLoading = false, first = true;
 const seen = new SaveSlot("office-errors-seen", { keys: [] }).data;  // alerts already notified

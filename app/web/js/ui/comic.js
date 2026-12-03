@@ -12,7 +12,7 @@ import { lookFor } from "../agents/entities.js";
 import { esc } from "../core/data.js";
 import { crew } from "../sims/crew.js";
 import { quipState } from "../agents/quips.js";
-import { toast } from "../sims/progress.js";
+import { toast } from "./feedback.js";
 
 const TEST_RE = /pytest|vitest|jest|npm (run )?test|playwright test|go test|cargo test|make test|ruff|lint|mypy|tsc/;
 const base = f => String(f || "").split("/").pop();

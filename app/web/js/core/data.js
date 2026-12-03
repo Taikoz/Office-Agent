@@ -35,7 +35,7 @@ export function missionSummary(a, html = true) {
   return parts.join(" · ");
 }
 
-export function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+export { esc } from "./html.js";
 
 export function renderHud() {
   const tabs = document.getElementById("tabs");

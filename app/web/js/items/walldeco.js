@@ -3,9 +3,9 @@
 
 import { hub } from "../hub.js";
 import { SvgArt, shade } from "../svg/base.js";
-import { sfx } from "../sims/progress.js";
 import { clockNow } from "../sims/days.js";
 import { Item } from "./base.js";
+import { sfx } from "../ui/feedback.js";
 
 const n2 = v => +(+v).toFixed(2);
 const FONT = "font-family=\"'Trebuchet MS','Arial Rounded MT Bold',sans-serif\" font-weight=\"bold\"";

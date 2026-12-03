@@ -27,6 +27,7 @@ import { P, anchored } from "../iso/engine.js";
 import { OFFICE_SPOTS, chairNear, deskItemOf, surfaceOf } from "../world/place.js";
 import { isoItems, lampsOver, leftWallDecor, nightOver } from "../iso/rooms.js";
 import { Room } from "./base.js";
+import { focusMode } from "../ui/prefs.js";
 
 class OfficeRoom extends Room {
   constructor() { super("office", "🏢 Bureau"); }
@@ -179,7 +180,7 @@ class OfficeRoom extends Room {
     });
     const items = [];
     isoItems("office", t, G, items);
-    if (hub.cake && !hub.focusMode) items.push({ fp: [hub.CAKE.x - 8, hub.CAKE.y - 8, hub.CAKE.x + 8, hub.CAKE.y + 8], draw: () => { const p = P(hub.CAKE.x - 8, hub.CAKE.y - 8); ART.isocake.draw(p.x, p.y, { flame: Math.floor(t / 150) % 2 }); } });
+    if (hub.cake && !focusMode) items.push({ fp: [hub.CAKE.x - 8, hub.CAKE.y - 8, hub.CAKE.x + 8, hub.CAKE.y + 8], draw: () => { const p = P(hub.CAKE.x - 8, hub.CAKE.y - 8); ART.isocake.draw(p.x, p.y, { flame: Math.floor(t / 150) % 2 }); } });
     // the incidents: in volume, their "!" over them
     const blink = Math.floor(t / 300) % 2, mark = (inc, x, y, z) => G.put(0, 0, x, y, z, () => inc.mark(0, 0, blink));
     for (const inc of Incident.all.values()) if (inc.on) {
@@ -189,7 +190,7 @@ class OfficeRoom extends Room {
     }
     const client = Happening.get("client");
     if (client?.visitor) { const v = client.visitor; items.push({ pt: [v.x, v.y], draw: () => anchored(v.x, v.y, () => client.draw(t), { x: v.x - 9, y: v.y - 34, w: 18, h: 37, to: { x: v.x, y: v.y - 8 } }) }); }
-    if (!hub.focusMode) {
+    if (!focusMode) {
       const desk = cat.mode === "sleep" && cat.desk && deskItemOf(cat.desk), top = desk && surfaceOf(desk);
       const box = { x: cat.x - 9, y: cat.y - 16, w: 18, h: 19, to: { x: cat.x, y: cat.y - 4 } };
       items.push(top ? { pt: [top.x + top.w / 2, top.y + top.h / 2], z: top.z, draw: () => G.put(cat.x, cat.y, top.x + top.w * 0.25, top.y + top.h / 2, top.z, () => drawCat(t), box) }
@@ -220,7 +221,7 @@ class OfficeRoom extends Room {
     nightOver();
     lampsOver("office");
     if (power.on) { fillScreen("rgba(4, 4, 14, .55)"); G.onBackWall(() => power.draw(t, "fuse")); }
-    if (hub.cake && !hub.focusMode && Math.floor(t / 3000) % 2) anchored(hub.CAKE.x, hub.CAKE.y, () => bubble(hub.CAKE.x, hub.CAKE.y - 14, `🎂 ${hub.cake.label} niv. ${hub.cake.lv}`, "#f4c2d7"));
+    if (hub.cake && !focusMode && Math.floor(t / 3000) % 2) anchored(hub.CAKE.x, hub.CAKE.y, () => bubble(hub.CAKE.x, hub.CAKE.y - 14, `🎂 ${hub.cake.label} niv. ${hub.cake.lv}`, "#f4c2d7"));
     if (cat.mode === "sleep" && cat.desk) G.put(cat.x, cat.y, cat.x, cat.desk.y + 8, 12.6, () => drawCatSay(t)); else anchored(cat.x, cat.y, () => drawCatSay(t));
     G.put(chief.x, chief.y, chief.x, chief.y, lift(), () => this.drawChief(t, session, "over"));
     for (const e of [...ents.values()].sort((a, b) => a.y - b.y)) if (!e.queued) G.put(e.x, e.y, e.x, e.y, entLift(e), () => this.drawEnt(e, t, session, "over"));

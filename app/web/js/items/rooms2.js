@@ -8,9 +8,9 @@ import { CHIEF_NAME } from "../core/core.js";
 import { say } from "../social/people.js";
 import { crewAdd } from "../sims/crew.js";
 import { addMoodlet } from "../sims/moods.js";
-import { sfx } from "../sims/progress.js";
 import { Gadget } from "./gadgets.js";
 import { Lamp } from "./lamp.js";
+import { sfx } from "../ui/feedback.js";
 
 const all = st => { const { id: _i, name: _n, sw: _s, ...art } = st; return art; };
 const sty = (key, list) => list.map(([id, name, sw, more]) => ({ id, name, sw, ...(more || { [key]: sw }) }));

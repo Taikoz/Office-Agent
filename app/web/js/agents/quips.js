@@ -7,7 +7,7 @@
 import { hub } from "../hub.js";
 import { ents } from "../core/core.js";
 import { traitsOf, TRAITS } from "../sims/moods.js";
-import { toast } from "../sims/progress.js";
+import { toast } from "../ui/feedback.js";
 
 const post = (path, body) => fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-Office-Token": TOKEN }, body: JSON.stringify(body) }).then(r => r.json());
 export const quipState = { on: false, used: 0, max: 0, engine: "" };

@@ -16,9 +16,8 @@ import { Incident } from "../incidents/base.js";
 import { nameTag, shop } from "../world/shop.js";
 import { esc } from "../core/data.js";
 import { openPanel } from "../ui/panel.js";
-import { smoke, toast } from "./progress.js";
+import { smoke } from "./progress.js";
 import { openPc } from "../agents/pc.js";
-import { focusMode } from "../ui/ux.js";
 import { simSocialHtml } from "../social/relations.js";
 import { devHasDesk } from "../world/build.js";
 import { moodletSum, moodletsHtml, stepTraits, traitsHtml } from "./moods.js";
@@ -26,6 +25,8 @@ import { chiefHat, openCas } from "../world/chiefedit.js";
 import { wantsHtml } from "./wants.js";
 import { careerTitle } from "./careers.js";
 import { bondsHtml } from "./bonds.js";
+import { toast } from "../ui/feedback.js";
+import { focusMode } from "../ui/prefs.js";
 
 /* needs: full = good (energy and fun read the existing fatigue and boredom gauges) */
 const NEEDS = [

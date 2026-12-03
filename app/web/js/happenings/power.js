@@ -3,10 +3,11 @@
 
 import { CHIEF_NAME, DESKS, TEAM, ctx, cv, ents, px, text } from "../core/core.js";
 import { Incident } from "../incidents/base.js";
-import { burst, sfx, toast } from "../sims/progress.js";
+import { burst } from "../sims/progress.js";
 import { hasDesk } from "../world/build.js";
 import { activeMoodlets, addMoodlet, moodlets } from "../sims/moods.js";
 import { Happening } from "./base.js";
+import { sfx, toast } from "../ui/feedback.js";
 
 class PowerCut extends Happening {
   static FUSE = { x: 213, y: 26 };  // the breaker box, on the office wall between the board and the window

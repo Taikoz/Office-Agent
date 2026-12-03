@@ -10,8 +10,8 @@
 import { esc } from "../core/data.js";
 import { OsApp } from "../apps/base.js";
 import { renderChiefOs } from "./chiefos.js";
-import { toast } from "../sims/progress.js";
 import { appAction, genApps, openGenerated } from "../apps/generated.js";
+import { toast } from "./feedback.js";
 
 export const intg = { cat: null, conns: {}, error: "", open: null, busy: "", msg: {}, confirm: "", rename: "" };
 const call = async (path, body) => {

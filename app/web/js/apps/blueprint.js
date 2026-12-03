@@ -9,9 +9,9 @@ import { hub, provide } from "../hub.js";
 import { clip } from "../core/core.js";
 import { SaveSlot } from "../save/slot.js";
 import { esc } from "../core/data.js";
-import { toast } from "../sims/progress.js";
 import { OsApp } from "./base.js";
 import { osBox } from "../ui/chiefos.js";
+import { toast } from "../ui/feedback.js";
 
 /* ---------- the blocks ---------- */
 const BP_CATS = [["start", "▶", "Départ", "#ff6369"], ["input", "📥", "Entrées", "#3ccf8e"], ["read", "🔎", "Contexte", "#5aa9ff"], ["act", "⚙️", "Actions", "#f5a524"],

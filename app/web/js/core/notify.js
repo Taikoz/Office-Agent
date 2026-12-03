@@ -6,11 +6,11 @@ import { Flag } from "../save/flag.js";
 import { crew } from "../sims/crew.js";
 import { awaitingReview, isStuck, missionSummary, money, poll } from "./data.js";
 import { openPanel } from "../ui/panel.js";
-import { toast } from "../sims/progress.js";
 import { sentQ } from "../agents/questions.js";
 import { budgetOf, overBudget } from "../agents/budget.js";
 import { pipeOf } from "../agents/ticket.js";
 import { collisionMap } from "../agents/insight.js";
+import { sfx, toast } from "../ui/feedback.js";
 
 let notifyOn = false;
 const notifyFlag = new Flag("office-notify");
@@ -64,7 +64,7 @@ function notifyChanges() {
       // their sound (world/sounds.js), in the page too: a doorbell, two low notes, a fanfare, a broken CI, a spiral
       const ring = now.q && now.q !== prev.q || now.perm && now.perm !== prev.perm ? "question" : chiefRow ? "" : now.status !== prev.status && now.status === "blocked" ? "blocked"
         : now.status !== prev.status && now.status === "done" ? "deliver" : now.ci === "failed" && prev.ci !== "failed" ? "ci" : now.stuck && !prev.stuck ? "stuck" : "";
-      if (ring) hub.sfx?.(ring);
+      if (ring) sfx(ring);
       if (ring === "deliver") hub.comicReady?.(`${s.id}|${a.id}`, who, a.ticket);  // its comic strip (ui/comic.js)
       const tl = { question: `❓ ${who} a une question`, blocked: `⛔ ${who} est bloqué`, deliver: `✓ ${who} livre${a.ticket ? ` ${a.ticket}` : ""}`, ci: `✗ CI rouge pour ${who}`, stuck: `🌀 ${who} tourne en rond` }[ring];
       if (tl) hub.timelapseEvent?.(tl);

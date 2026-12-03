@@ -1,8 +1,8 @@
 // A floor lamp: on its own in the evening (Sims style), or switched on or off by a click (and back to automatic).
 
 import { hub } from "../hub.js";
-import { sfx } from "../sims/progress.js";
 import { Item } from "./base.js";
+import { sfx } from "../ui/feedback.js";
 
 // lit when switched on, or on its own once the evening comes when nobody switched it (it.on unset); iso/rooms.js lights it
 export const lampLit = it => it.on === true || (it.on == null && hub.nightLevel?.() > 0);

@@ -8,6 +8,8 @@ import { ART } from "../svg/base.js";
 import { bubble, stepOf } from "./scene.js";
 import { crew, crewAdd } from "../sims/crew.js";
 import { stepLaser } from "./fun.js";
+import { sfx } from "../ui/feedback.js";
+import { focusMode } from "../ui/prefs.js";
 
 /* ---------- office cat ---------- */
 // wanders between the desks, naps on a free or idle desk, jumps for joy on deliveries, meows when clicked
@@ -51,7 +53,7 @@ function catNext(t) {
 }
 
 function stepCat(dt, t) {
-  if (hub.focusMode) return;
+  if (focusMode) return;
   // the security alarm scares her: she runs under the MMX cabinet until it stops
   if (hub.alarm && cat.mode !== "hide" && cat.next?.mode !== "hide") {
     if (cat.mode === "sleep") { cat.y = cat.desk.y + 28; cat.desk = null; }
@@ -85,14 +87,14 @@ export function catCheer() {
 
 export function petCat() {
   const t = performance.now();
-  hub.sfx("meow"); cat.say = "Miaou !"; cat.sayUntil = t + 1800; crew.pets = (crew.pets || 0) + 1;
+  sfx("meow"); cat.say = "Miaou !"; cat.sayUntil = t + 1800; crew.pets = (crew.pets || 0) + 1;
   for (const e of ents.values()) if (e.who && !e.leaving && !e.queued) crewAdd(e.who, { moral: 2 });
   hub.burst(cat.x, cat.y - 8, ["#ff6b6b", "#e98fc4"], 5, 0.4);
   if (cat.mode === "sleep") cat.until = t + 1800;
 }
 
 export function drawCat(t) {
-  if (hub.focusMode) return;
+  if (focusMode) return;
   const { x, dir, mode } = cat;
   const y = cat.y - (t < cat.jump ? Math.abs(Math.sin((cat.jump - t) / 1300 * Math.PI * 3)) * 5 : 0);
   const moving = mode === "walk" || mode === "chase";
@@ -108,7 +110,7 @@ export function drawCat(t) {
 }
 // what she says, her name under the pointer (y: where she is drawn, a jump included)
 export function drawCatSay(t, y = cat.y) {
-  if (hub.focusMode) return;
+  if (focusMode) return;
   const { x, mode } = cat, head = mode === "sleep" ? 8 : 15;
   if (t < cat.sayUntil) bubble(x, y - head, cat.say, "#f4f2ea", undefined, "cat");
   else if (mode === "comfort" && Math.floor(t / 3000) % 2) bubble(x, y - head, `♥ courage ${cat.comfort || ""}`, "#f4c2d7");

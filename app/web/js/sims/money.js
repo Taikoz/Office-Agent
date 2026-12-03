@@ -7,9 +7,10 @@ import { CHIEF_NAME, TEAM, agentRef, ctx, curSession, ents, firstLoad, specialty
 import { SaveSlot } from "../save/slot.js";
 import { crew, crewAdd, mate } from "./crew.js";
 import { esc, isStuck } from "../core/data.js";
-import { SFX, burst, sfx, toast } from "./progress.js";
+import { burst } from "./progress.js";
 import { budgetOf, budgetsOn, overBudget } from "../agents/budget.js";
 import { gainSkill, skillInfo, skillLevel, skillOf } from "./skills.js";
+import { SFX, sfx, toast } from "../ui/feedback.js";
 
 const WALLET_KEY = "office-wallet";
 // 2: a new game, 25 000 § to furnish the empty rooms (build.js)

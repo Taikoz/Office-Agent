@@ -6,6 +6,7 @@ import { S, W, ctx } from "../core/core.js";
 import { SaveSlot } from "../save/slot.js";
 import { ART, Sprite, shade } from "../svg/base.js";
 import { SPRITES } from "../svg/sprites.js";
+import { focusMode } from "../ui/prefs.js";
 
 // a room as it is delivered: plastered walls, a concrete floor (walls and floors are bought in the buy mode, build.js)
 const BARE = { wall: "uni", wallColor: "#cfc8bb", floor: "beton", floorColor: "#8f8f8f", wood: "#8a6a4a",
@@ -735,7 +736,7 @@ export function tileCanvas(shape, color, w, d, rot = 0) {
 // the water of a tile, live (build.js drawRug): crests of waves that roll across the tiles (in room coordinates, so that
 // neighbouring tiles match), glints of sun, and on a shore the foam that comes and goes on the sand
 export function drawTileAnim(it, shape, w, d, t) {
-  if (shape === "sable" || hub.focusMode) return;
+  if (shape === "sable" || focusMode) return;
   const X0 = it.x, Y0 = it.y, rot = it.rot || 0, step = 1.6;
   for (let y = 0; y < d; y += step) for (let x = 0; x < w; x += step) {
     const fu = tileF(shape, (x + step / 2) / w, (y + step / 2) / d, rot) * Math.min(w, d);

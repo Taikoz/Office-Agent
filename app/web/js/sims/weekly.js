@@ -10,8 +10,8 @@ import { SaveSlot } from "../save/slot.js";
 import { esc } from "../core/data.js";
 import { mate } from "./crew.js";
 import { earn, fmtSim } from "./money.js";
-import { sfx, toast } from "./progress.js";
-import { CATALOG } from "../items/base.js";
+import { sfx, toast } from "../ui/feedback.js";
+import { CATALOG } from "../world/catalog.js";
 
 const POOL = [
   { id: "deliver", label: "Livrer 10 missions", kind: "deliver", target: 10, pay: 2500 },

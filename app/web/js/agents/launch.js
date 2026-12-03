@@ -8,9 +8,9 @@ import { boardCards } from "../world/scene.js";
 import { view } from "../world/lounge.js";
 import { esc } from "../core/data.js";
 import { canvasPoint, openPanel } from "../ui/panel.js";
-import { toast } from "../sims/progress.js";
 import { launchPreset } from "./ticket.js";
 import { failHintsHtml } from "../apps/debriefs.js";
+import { toast } from "../ui/feedback.js";
 
 let launchAgents = null, launchTargets = null, launchKey = null, launchArmed = 0, drag = null, launchDrop = 0;
 const LAUNCH_PROMPTS = {

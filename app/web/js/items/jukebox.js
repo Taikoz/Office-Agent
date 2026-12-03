@@ -5,6 +5,7 @@ import { hub } from "../hub.js";
 import { ctx, text } from "../core/core.js";
 import { STATIONS, jukebox, pressJukebox } from "../world/shop.js";
 import { Item } from "./base.js";
+import { toast } from "../ui/feedback.js";
 
 class Jukebox extends Item {
   playing(it) { return jukebox.playing && jukebox.uid === it.uid; }
@@ -19,7 +20,7 @@ class Jukebox extends Item {
   perform(it, id) {
     if (id !== "music") return false;
     const st = pressJukebox(it);
-    hub.toast("JUKEBOX", st || "Musique coupée", st ? "Clic encore : station suivante." : "");
+    toast("JUKEBOX", st || "Musique coupée", st ? "Clic encore : station suivante." : "");
     return true;
   }
 }

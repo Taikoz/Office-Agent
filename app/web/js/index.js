@@ -4,6 +4,10 @@
 import "./core/core.js";
 import "./save/slot.js";
 import "./save/flag.js";
+import "./core/html.js";
+import "./ui/feedback.js";
+import "./ui/prefs.js";
+import "./world/catalog.js";
 import "./svg/base.js";
 import "./svg/sprites.js";
 import "./svg/figures.js";

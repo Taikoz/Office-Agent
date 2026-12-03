@@ -7,12 +7,12 @@ import { CHIEF_NAME, DOOR, HAIRS, SKINS, TEAM, badge, chief, hash, px, text } fr
 import { bubble, drawPerson, headroom, stepOf } from "../world/scene.js";
 import { chiefGo, chiefToOffice, officeRoute } from "../world/chief.js";
 import { pick } from "../world/lounge.js";
-import { sfx, toast } from "../sims/progress.js";
 import { earn, fmtSim, saveWallet, wallet } from "../sims/money.js";
 import { enqueue } from "../ui/actions.js";
 import { addMoodlet } from "../sims/moods.js";
 import { onMission } from "../sims/days.js";
 import { Happening } from "./base.js";
+import { sfx, toast } from "../ui/feedback.js";
 
 class ClientVisit extends Happening {
   constructor() { super("client"); this.visitor = null; }

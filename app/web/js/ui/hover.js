@@ -4,16 +4,17 @@
 import { hub, provide } from "../hub.js";
 import { esc } from "../core/data.js";
 import { cv } from "../core/core.js";
+import { defOf, itemByUid } from "../world/catalog.js";
 
 const tip = document.createElement("div");
 tip.className = "hovertip"; tip.hidden = true; document.body.appendChild(tip);
 let hoverUid = null;
 // id: what panel.js hit() found under the pointer ("item:12"…); ev: the mouse event
 function setHover(id, ev) {
-  const uid = id?.startsWith("item:") ? +id.slice(5) : null, it = uid != null && !hub.buy?.on ? hub.itemByUid(uid) : null;
+  const uid = id?.startsWith("item:") ? +id.slice(5) : null, it = uid != null && !hub.buy?.on ? itemByUid(uid) : null;
   hoverUid = it ? uid : null;
   if (!it) { tip.hidden = true; return; }
-  const d = hub.defOf(it.type), line = hub.upkeepLine?.(it) || "";
+  const d = defOf(it.type), line = hub.upkeepLine?.(it) || "";
   tip.innerHTML = `<b>${esc(d.name)}</b>${line ? `<span>${esc(line)}</span>` : ""}<i>clic : actions</i>`;
   tip.hidden = false;
   tip.style.left = `${Math.min(innerWidth - tip.offsetWidth - 8, ev.clientX + 14)}px`; tip.style.top = `${Math.max(8, ev.clientY - tip.offsetHeight - 10)}px`;

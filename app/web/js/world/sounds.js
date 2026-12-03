@@ -17,9 +17,11 @@ import { Activity } from "../activities/base.js";
 import { cat } from "./cat.js";
 import { cooking } from "../social/kitchen.js";
 import { burst, duck, graph, midi, mix, onTick, pick, rnd, scene, tone } from "./ambience.js";
+import { soundOn } from "../ui/feedback.js";
+import { defOf, itemsIn } from "./catalog.js";
 
 const panOf = x => Math.max(-0.8, Math.min(0.8, (x / W) * 2 - 1));
-const live = () => { const A = graph(); return A && hub.soundOn && A.ctx.state === "running" ? A : null; };
+const live = () => { const A = graph(); return A && soundOn && A.ctx.state === "running" ? A : null; };
 const now = () => graph().ctx.currentTime + 0.02;
 // a bell: inharmonic partials that ring out
 const bell = (dest, at, f, v = 0.05, d = 1.4, pan = 0) => { for (const [k, g] of [[1, 1], [2.76, 0.45], [5.4, 0.25], [8.93, 0.12]]) tone(dest, at, { f: f * k, v: v * g, a: 0.003, d: d / Math.sqrt(k), pan }); };
@@ -159,7 +161,7 @@ function bed(A, name, v, kind, ...chain) { const g = loopBed(A, name, kind, ctx 
 
 const usersOf = it => hub.usersOf ? hub.usersOf(it) : 0;
 function objects(A, s, t) {
-  const items = hub.itemsIn ? hub.itemsIn(s.room) : [], ms = Date.now();
+  const items = itemsIn ? itemsIn(s.room) : [], ms = Date.now();
   let water = 0, fire = 0, hum = 0;
   for (const it of items) {
     const p = panOf(it.x ?? W / 2), k = `${it.uid}`;
@@ -174,7 +176,7 @@ function objects(A, s, t) {
       case "microwave": if (it.heatUntil > ms) hum += 0.012; break;
       case "ksink": if (it.waterUntil > ms) water += 0.06; break;
       case "kdish": if (it.runUntil > ms) water += 0.025; break;
-      case "tvunit": case "walltv": if ((it.type === "walltv" || items.some(o => hub.defOf(o.type).act === "sofa" && usersOf(o) > 0)) && due(k, t, rnd(1.5, 3.5))) {
+      case "tvunit": case "walltv": if ((it.type === "walltv" || items.some(o => defOf(o.type).act === "sofa" && usersOf(o) > 0)) && due(k, t, rnd(1.5, 3.5))) {
         if (Math.random() < 0.15) [72, 76, 79].forEach((n, i) => tone(A.amb, t + i * 0.12, { f: midi(n), type: "square", v: 0.006, a: 0.005, d: 0.1, lp: 2500, pan: p }));  // a jingle
         else speak(A, "tv", "la télé parle un peu", it.x ?? W / 2, { tv: true });
       } break;

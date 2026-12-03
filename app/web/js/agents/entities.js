@@ -3,6 +3,8 @@
 import { standing, walkStep } from "../world/motion.js";
 import { hub, provide } from "../hub.js";
 import { ARRIVAL_GAP, COFFEE, DESKS, DOOR, GENERALISTS, HAIRS, LANE, QSPOTS, SKINS, TEAM, TICKET_RE, arrivals, devOfType, roleOf, chief, clip, ctx, doorFree, ents, firstLoad, fromDesk, hash, mmxQueue, toDesk, typeColor } from "../core/core.js";
+import { focusMode } from "../ui/prefs.js";
+import { itemByUid } from "../world/catalog.js";
 
 /* ---------- entities ---------- */
 export function lookFor(id, type) {
@@ -81,7 +83,7 @@ export function sync(session) {
       e.asking = false; e.spot = null;
       e.path = [{ x: e.x, y: LANE }, ...toDesk(e.desk)];
     } else if (e.seated && !e.leaving && a.status === "done" && (hub.mate(e.who).fatigue >= 60 || hub.mate(e.who).cafe <= 30)  // a mission is finished before any break
-      && !hub.focusMode && COFFEE.ok && performance.now() > (e.coffeeNext || 0) && !hub.Incident.get("coffee").on && ![...ents.values()].some(x => x.coffee || x.helping)) goCoffee(e);  // one at the machine at a time
+      && !focusMode && COFFEE.ok && performance.now() > (e.coffeeNext || 0) && !hub.Incident.get("coffee").on && ![...ents.values()].some(x => x.coffee || x.helping)) goCoffee(e);  // one at the machine at a time
   }
   hub.firstLoad = false;
 }
@@ -93,7 +95,7 @@ function goCoffee(e) {
   e.emptyCup = !!hub.takeMess?.(e.desk?.uid);  // its last cup, left on the desk: taken back to the machine (world/upkeep.js)
   const q = hub.coffeeQuality?.() ?? 1;  // a scaled machine: slower, weaker
   e.path = [...fromDesk(e.desk), { x: COFFEE.x, y: LANE },
-    { ...COFFEE, wait: (COFFEE.cup?.wait || 4500) * (2 - q), pose: "coffee", on: () => hub.poke?.(hub.itemByUid(COFFEE.uid)) },
+    { ...COFFEE, wait: (COFFEE.cup?.wait || 4500) * (2 - q), pose: "coffee", on: () => hub.poke?.(itemByUid(COFFEE.uid)) },
     { x: COFFEE.x, y: COFFEE.y, on: x => {  // the cup, once made
       const c0 = COFFEE.cup || { cafe: 45, fatigue: -12, moral: 4 }, c = { ...c0, cafe: Math.round(c0.cafe * q), moral: Math.round((c0.moral || 0) * q) };  // the machine's tier (items/catalog2.js)
       x.cup = true; x.emptyCup = false; hub.usedCoffee?.();

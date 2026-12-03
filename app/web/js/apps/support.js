@@ -6,7 +6,7 @@ import { esc } from "../core/data.js";
 import { hub } from "../hub.js";
 import { OsApp } from "./base.js";
 import { osApp, renderChiefOs } from "../ui/chiefos.js";
-import { sfx, toast } from "../sims/progress.js";
+import { sfx, toast } from "../ui/feedback.js";
 
 let st = null, data = null, err = "", notified = 0, loading = false;
 let seen = 0;

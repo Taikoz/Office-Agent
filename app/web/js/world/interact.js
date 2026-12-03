@@ -10,9 +10,9 @@ import { chiefGo, chiefToLounge, chiefToOffice, chiefToRoom } from "./chief.js";
 import { say } from "../social/people.js";
 import { crewAdd } from "../sims/crew.js";
 import { addMoodlet } from "../sims/moods.js";
-import { sfx } from "../sims/progress.js";
 import { clockNow } from "../sims/days.js";
 import { enqueue } from "../ui/actions.js";
+import { sfx } from "../ui/feedback.js";
 
 const pick = list => list[Math.floor(Math.random() * list.length)];
 const COOLDOWN = 5 * 60_000;

@@ -15,7 +15,6 @@ import { say } from "../social/people.js";
 import { crewAdd } from "../sims/crew.js";
 import { addMoodlet } from "../sims/moods.js";
 import { spend } from "../sims/money.js";
-import { sfx, toast } from "../sims/progress.js";
 import { clockNow } from "../sims/days.js";
 import { shade } from "../svg/base.js";
 import { enqueue } from "../ui/actions.js";
@@ -28,13 +27,16 @@ import { FrameArt, Win } from "./catalog2.js";
 import { NEON, Neon, both, neonArt, tpath, ttext } from "./walldeco.js";
 import { StyledDesk } from "./desk.js";
 import { ChiefDesk } from "./chiefdesk.js";
+import { sfx, toast } from "../ui/feedback.js";
+import { focusMode } from "../ui/prefs.js";
+import { styleOf } from "../world/catalog.js";
 
 const THEME = "pirate";
 const sty = (list, key = "c") => list.map(([id, name, sw, more]) => ({ id, name, sw, ...(more || { [key]: sw }) }));
 const pick = list => list[Math.floor(Math.random() * list.length)];
 const now = () => Date.now();
 const anim = (t, ms) => Math.floor(t / ms);
-const still = () => !!hub.focusMode;
+const still = () => !!focusMode;
 const pirate = def => ({ theme: THEME, room: "any", ...def });
 const s_ = n => n > 1 ? "s" : "";
 const OAKS = sty([["chene", "Chêne goudronné", "#7a5232"], ["teck", "Teck", "#9a6a3a"], ["noir", "Bois noirci", "#3a2a1e"], ["gris", "Bois flotté", "#8a8478"]]);
@@ -148,7 +150,7 @@ new Seat(pirate({ type: "captchair", cat: "fauteuils", act: "read", name: "Faute
 /* ---------- tables, desks ---------- */
 // the chart table: an island per ticket an agent is working on; clic: plot the course (the tickets at sea, the backlog)
 new class extends Gadget {
-  isoState(it, t) { return { w: hub.styleOf(it).w, n: Math.max(1, ticketsAtSea().length), frame: still() ? 0 : anim(t, 400) % 48 }; }
+  isoState(it, t) { return { w: styleOf(it).w, n: Math.max(1, ticketsAtSea().length), frame: still() ? 0 : anim(t, 400) % 48 }; }
 }(pirate({ type: "maptable", cat: "tables", name: "Table des cartes", price: 1300, w: 24, d: 16, rots: 2, art: "isomaptable", surface: { z: 12 },
   desc: "La table du navigateur : sur la carte, une île par ticket sur lequel un agent travaille, et un petit navire qui va de l'une à l'autre. Clic : faire le point.",
   styles: WOODS,
@@ -164,7 +166,7 @@ new StyledDesk(pirate({ type: "deskpirate", cat: "bureau", room: "office", works
   styles: WOODS }));
 // the captain's wheel: the chief's desk of the theme; ChiefOS opens there as a galleon (ui/chiefos.js osSkin); he can steer
 new class extends ChiefDesk {
-  isoState(it, t) { const on = now() < (it.steerUntil || 0); return { w: hub.styleOf(it).w, frame: still() ? 0 : anim(t, 300) % 12, spin: on && !still() ? t / 260 : (it.spin || 0) }; }
+  isoState(it, t) { const on = now() < (it.steerUntil || 0); return { w: styleOf(it).w, frame: still() ? 0 : anim(t, 300) % 12, spin: on && !still() ? t / 260 : (it.spin || 0) }; }
   pie(it) { return [...super.pie(it), ["steer", "☸️", "Prendre la barre"]]; }
   perform(it, id) {
     if (id !== "steer") return super.perform(it, id);
@@ -185,7 +187,7 @@ new class extends ChiefDesk {
 /* ---------- things of the sea ---------- */
 // the treasure chest: the gold rises with the agents' missions delivered (the day's loot); clic: count the loot
 new class extends Gadget {
-  isoState(it, t) { return { w: hub.styleOf(it).w, gold: Math.min(1, delivered() / 6), frame: still() ? 0 : anim(t, 220) % 16 }; }
+  isoState(it, t) { return { w: styleOf(it).w, gold: Math.min(1, delivered() / 6), frame: still() ? 0 : anim(t, 220) % 16 }; }
 }(pirate({ type: "treasure", cat: "deco", name: "Coffre au trésor", price: 1500, w: 14, d: 10, rots: 4, art: "isotreasure",
   desc: "Un coffre cerclé de fer, le couvercle grand ouvert. Il se remplit de doublons et de pierreries à chaque mission livrée par un vrai agent ; au-delà de six, ça déborde. Clic : compter le butin.",
   styles: sty([["chene", "Chêne", "#6a4426"], ["noir", "Bois noirci", "#3a2a1e"], ["rouge", "Laque rouge", "#7a2a22"]], "w"),
@@ -212,7 +214,7 @@ new class extends Gadget {
 // the parrot: he repeats what he hears, the tickets of the agents at sea, the questions waiting
 const COCO = ["Coco veut une MR ! Coco veut une MR !", "Pièces de huit ! Pièces de huit !", "Rrrebase ! Rrrebase !", "Push --force ? Jamais ! Jamais !", "Tests verrrts ! Tests verrrts !"];
 new class extends Gadget {
-  isoState(it, t) { return { c: hub.styleOf(it).c, frame: still() ? 0 : anim(t, 300) % 4, talk: now() < (it.talkUntil || 0) }; }
+  isoState(it, t) { return { c: styleOf(it).c, frame: still() ? 0 : anim(t, 300) % 4, talk: now() < (it.talkUntil || 0) }; }
 }(pirate({ type: "parrot", cat: "deco", name: "Perroquet sur son perchoir", price: 800, w: 8, d: 8, rots: 1, art: "isoparrot",
   desc: "Un ara sur son perchoir en T, sa mangeoire de cuivre. Il répète ce qu'il entend : les tickets des agents en mission, et il crie quand une question attend. Clic : lui parler.",
   styles: sty([["ara", "Ara rouge", "#d8332a"], ["vert", "Amazone verte", "#3a9a3a"], ["bleu", "Ara bleu", "#2a6ad0"]]),
@@ -261,7 +263,7 @@ new class extends Gadget {
   }]] }));
 // the kraken's barrel: a tentacle rises per red CI on the agents' MRs; clic: feed it (calms it for a moment)
 new class extends Gadget {
-  isoState(it, t) { return { n: now() < (it.fedUntil || 0) ? 0 : redCi(), c: hub.styleOf(it).c, frame: still() ? 0 : anim(t, 200) % 31 }; }
+  isoState(it, t) { return { n: now() < (it.fedUntil || 0) ? 0 : redCi(), c: styleOf(it).c, frame: still() ? 0 : anim(t, 200) % 31 }; }
 }(pirate({ type: "kraken", cat: "deco", name: "Tonneau du kraken", price: 1100, w: 12, d: 12, rots: 1, art: "isokraken",
   desc: "Un tonneau dont le couvercle a sauté. Dedans, un petit kraken : un tentacule sort par CI rouge sur les MR des agents ; quand tout est vert, il se contente de regarder. Clic : lui donner un poisson.",
   styles: sty([["violet", "Kraken violet", "#8a3a7a"], ["rouge", "Kraken rouge", "#a83a3a"], ["vert", "Kraken vert", "#3a8a6a"]]),
@@ -272,7 +274,7 @@ new class extends Gadget {
   }]] }));
 // the rum barrel: a round of grog for the room (§ 2 a glass)
 new class extends Gadget {
-  isoState(it, t) { return { w: hub.styleOf(it).w, pour: now() < (it.pourUntil || 0), frame: still() ? 0 : anim(t, 150) % 2 }; }
+  isoState(it, t) { return { w: styleOf(it).w, pour: now() < (it.pourUntil || 0), frame: still() ? 0 : anim(t, 150) % 2 }; }
 }(pirate({ type: "rumbarrel", cat: "deco", name: "Tonneau de rhum", price: 700, w: 14, d: 12, rots: 4, art: "isorumbarrel",
   desc: "Un gros tonneau couché sur son berceau, un robinet de laiton, XXX peint dessus, un quart en fer-blanc. Clic : une tournée de grog pour toute la pièce (§ 2 le verre).",
   styles: WOODS,

@@ -5,11 +5,12 @@
 import { hub, provide } from "../hub.js";
 import { CAB, roomSize } from "../core/core.js";
 import { footOf } from "./place.js";
+import { defOf, itemsIn } from "./catalog.js";
 
 const CELL = 6;
 const grids = new Map();  // room → { sig, cols, rows, block: Uint8Array }
 function grid(room) {
-  const R = roomSize(room), items = hub.itemsIn(room).filter(it => { const d = hub.defOf(it.type); return !d.rug && d.kind !== "wall" && !it.on_ && !d.walkable; });
+  const R = roomSize(room), items = itemsIn(room).filter(it => { const d = defOf(it.type); return !d.rug && d.kind !== "wall" && !it.on_ && !d.walkable; });
   const sig = `${R.w}|${R.h}|${items.map(it => `${it.uid}:${it.x}:${it.y}:${it.rot}`).join(",")}`;
   let g = grids.get(room);
   if (g?.sig === sig) return g;

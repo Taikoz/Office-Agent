@@ -7,7 +7,7 @@
 import { hub } from "../hub.js";
 import { cv } from "../core/core.js";
 import { esc } from "../core/data.js";
-import { toast } from "../sims/progress.js";
+import { toast } from "./feedback.js";
 
 const EVERY = DEMO ? 2000 : 30000, KEEP_DAYS = 3, WIDTH = 640;
 const dayOf = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };

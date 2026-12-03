@@ -25,8 +25,8 @@ import { DUEL_GAMES, challengeChief, watchDuel } from "../games/online.js";
 import { GIFTS, giftsGot, guestbook, sendGift, signGuestbook } from "../social/gifts.js";
 import { callVisio } from "./visio.js";
 import { leaveParty, party, startParty, stopParty } from "../social/netparty.js";
-import { sfx, toast } from "../sims/progress.js";
 import { openChiefOs } from "../ui/chiefos.js";
+import { sfx, toast } from "../ui/feedback.js";
 
 const btn = document.createElement("button");
 btn.id = "phonebtn"; btn.title = "Téléphone"; btn.setAttribute("aria-label", "Téléphone");

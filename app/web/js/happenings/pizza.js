@@ -2,11 +2,11 @@
 
 import { hub } from "../hub.js";
 import { TEAM } from "../core/core.js";
-import { sfx, toast } from "../sims/progress.js";
 import { RECIPES, dish } from "../social/kitchen.js";
 import { addMoodlet } from "../sims/moods.js";
 import { atHome } from "../sims/days.js";
 import { Happening } from "./base.js";
+import { sfx, toast } from "../ui/feedback.js";
 
 class PizzaDelivery extends Happening {
   constructor() { super("pizza"); }

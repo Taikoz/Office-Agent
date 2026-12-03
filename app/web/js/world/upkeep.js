@@ -24,13 +24,16 @@ import { isStuck } from "../core/data.js";
 import { enqueue } from "../ui/actions.js";
 import { openChiefOs } from "../ui/chiefos.js";
 import { SKILLS, saveSkills, skillBook } from "../sims/skills.js";
+import { sfx, toast } from "../ui/feedback.js";
+import { focusMode } from "../ui/prefs.js";
+import { defOf, itemByUid, itemsIn } from "./catalog.js";
 
 const PLANT_HOURS = 5;   // a plant gets from watered to parched in 5 hours
 const PER_CUP = 6;       // scale per cup of coffee
 const MAX_MESS = 4;      // cups left on one desk
 const JAM = 0.2;         // a print in five jams
 const kindOf = it => {
-  const d = hub.defOf(it.type); if (!d) return "";
+  const d = defOf(it.type); if (!d) return "";
   if (d.role === "coffee") return "scale"; if (it.type === "trashbin") return "trash"; if (d.role === "printer") return "printer";
   if (d.plant || d.cat === "plantes" || it.type === "bonsai") return "thirst"; if (d.cat === "bureau") return "desk"; return "";
 };
@@ -40,27 +43,27 @@ const save = () => { dirty = false; hub.saveBuild?.(); };
 
 /* ---------- the coffee: its scale ---------- */
 // what the machine's scale leaves of a cup: 1 (clean) to 0.55 (very scaled)
-export function coffeeQuality() { const m = COFFEE.uid && hub.itemByUid(COFFEE.uid); return m ? 1 - 0.45 * Math.max(0, ((m.wear || 0) - 40) / 60) : 1; }
-export function usedCoffee() { const m = COFFEE.uid && hub.itemByUid(COFFEE.uid); if (m) { m.wear = Math.min(100, (m.wear || 0) + PER_CUP); save(); } }
+export function coffeeQuality() { const m = COFFEE.uid && itemByUid(COFFEE.uid); return m ? 1 - 0.45 * Math.max(0, ((m.wear || 0) - 40) / 60) : 1; }
+export function usedCoffee() { const m = COFFEE.uid && itemByUid(COFFEE.uid); if (m) { m.wear = Math.min(100, (m.wear || 0) + PER_CUP); save(); } }
 
 /* ---------- the desks: cups left there; the bin ---------- */
 export function leaveMess(deskUid) {
-  const it = deskUid && hub.itemByUid(deskUid); if (!it) return;
+  const it = deskUid && itemByUid(deskUid); if (!it) return;
   it.mess = [...(it.mess || []), { k: "cup", s: Math.floor(Math.random() * 1000) }].slice(-MAX_MESS); save();
 }
 export function takeMess(deskUid) {  // the oldest cup, taken back to the machine
-  const it = deskUid && hub.itemByUid(deskUid); if (!it?.mess?.length) return false;
+  const it = deskUid && itemByUid(deskUid); if (!it?.mess?.length) return false;
   it.mess = it.mess.slice(1); save(); return true;
 }
 // something thrown away (papers filed in MMX, a broken cup): into the office's bin, if there is one
-export function trashAdd(n) { const b = hub.itemsIn("office").find(it => it.type === "trashbin"); if (b) { b.wear = Math.min(100, (b.wear || 0) + n); save(); } }
+export function trashAdd(n) { const b = itemsIn("office").find(it => it.type === "trashbin"); if (b) { b.wear = Math.min(100, (b.wear || 0) + n); save(); } }
 
 /* ---------- the chief at work ---------- */
 const TOOL = { thirst: "can" };
 const LABEL = { scale: ["🧽", "Détartrer"], thirst: ["💧", "Arroser"], desk: ["🧺", "Débarrasser"], trash: ["🗑️", "Vider la poubelle"], printer: ["🖨️", "Imprimer le rapport du jour"], jam: ["🔧", "Débloquer l'imprimante"] };
 const DUR = { scale: 3500, thirst: 2400, desk: 1600, trash: 1300, printer: 2600, jam: 3000 };
 function frontOf(it) {
-  const [x0, , x1, y1] = footOf(it), d = hub.defOf(it.type);
+  const [x0, , x1, y1] = footOf(it), d = defOf(it.type);
   if (d.role === "coffee") return { x: COFFEE.x, y: COFFEE.y };
   return { x: (x0 + x1) / 2, y: y1 + 7 };
 }
@@ -73,7 +76,7 @@ function serve(it, kind) {
     const arrive = () => {
       const [hx, hy] = chief.room === "office" ? [chief.x, chief.y] : [chief.lx, chief.ly];
       chief.at = "service"; chief.svc = { uid: it.uid, kind, until: performance.now() + DUR[kind], dir: [(x0 + x1) / 2 - hx, (y0 + y1) / 2 - hy] };
-      poke(it); hub.sfx?.("tap");
+      poke(it); sfx("tap");
       if (kind === "printer") it.printUntil = performance.now() + DUR.printer;
     };
     if (it.room === "office") chiefGo(f, arrive);
@@ -91,19 +94,19 @@ function finish(it, kind) {
   const [x0, y0, x1, y1] = footOf(it), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, office = it.room === "office";
   const fx = (colors, n) => office ? hub.burst?.(cx, cy - 10, colors, n) : hub.burstLounge?.(cx, cy - 10, colors, n);
   let next = null;  // where he goes after: { to, carry, then }
-  if (kind === "scale") { it.wear = 0; fx(["#f7f7f7", "#d5eeff", "#fbaa08"], 18); hub.toast("ENTRETIEN", "Machine détartrée ✨", "Le café retrouve son goût (et sa vitesse)."); }
+  if (kind === "scale") { it.wear = 0; fx(["#f7f7f7", "#d5eeff", "#fbaa08"], 18); toast("ENTRETIEN", "Machine détartrée ✨", "Le café retrouve son goût (et sa vitesse)."); }
   if (kind === "thirst") watered(it);
   if (kind === "desk") {
     const n = it.mess?.length || 0; it.mess = [];
-    if (n) { hub.toast("ENTRETIEN", `${n} tasse${n > 1 ? "s" : ""} débarrassée${n > 1 ? "s" : ""} 🧺`, "Un bureau rangé, un dev serein."); if (COFFEE.ok && office) next = { to: { x: COFFEE.x, y: COFFEE.y }, carry: "tray" }; }
+    if (n) { toast("ENTRETIEN", `${n} tasse${n > 1 ? "s" : ""} débarrassée${n > 1 ? "s" : ""} 🧺`, "Un bureau rangé, un dev serein."); if (COFFEE.ok && office) next = { to: { x: COFFEE.x, y: COFFEE.y }, carry: "tray" }; }
   }
-  if (kind === "trash") { it.wear = 0; fx(["#9aa0ad", "#f4f2ea"], 10); next = office ? { to: { x: DOOR.x, y: DOOR.y + 4 }, carry: "bag" } : null; hub.toast("ENTRETIEN", "Poubelle vidée 🗑️", "Le sac part par la porte."); }
-  if (kind === "jam") { it.jam = false; fx(["#51cf66", "#f7f7f7"], 10); hub.toast("ENTRETIEN", "Imprimante débloquée 🔧", "Elle repart."); }
+  if (kind === "trash") { it.wear = 0; fx(["#9aa0ad", "#f4f2ea"], 10); next = office ? { to: { x: DOOR.x, y: DOOR.y + 4 }, carry: "bag" } : null; toast("ENTRETIEN", "Poubelle vidée 🗑️", "Le sac part par la porte."); }
+  if (kind === "jam") { it.jam = false; fx(["#51cf66", "#f7f7f7"], 10); toast("ENTRETIEN", "Imprimante débloquée 🔧", "Elle repart."); }
   if (kind === "printer") {
-    if (Math.random() < JAM) { it.jam = true; it.printUntil = 0; say("😤 Bourrage papier !"); hub.toast("BOURRAGE", "L'imprimante s'est bloquée", "Clique dessus pour la débloquer."); hub.sfx?.("fail"); }
+    if (Math.random() < JAM) { it.jam = true; it.printUntil = 0; say("😤 Bourrage papier !"); toast("BOURRAGE", "L'imprimante s'est bloquée", "Clique dessus pour la débloquer."); sfx("fail"); }
     else next = { to: "podium", carry: "papers", then: () => openChiefOs("report") };
   }
-  hub.crewAdd?.(CHIEF_NAME, { moral: 2 }); if (kind !== "printer" || !it.jam) hub.sfx?.("commit"); save();
+  hub.crewAdd?.(CHIEF_NAME, { moral: 2 }); if (kind !== "printer" || !it.jam) sfx("commit"); save();
   chief.carry = next?.carry || "";
   if (!office) { chief.at = "lounge"; return; }
   if (next?.to === "podium") chiefGo("podium", () => { chief.carry = ""; next.then?.(); });
@@ -121,7 +124,7 @@ function watered(it) {
 /* ---------- the team helps ---------- */
 // a dev done with its mission, seated, rested enough, not already busy: free to help
 const freeDev = (e, t) => e.seated && !e.leaving && !e.queued && !e.asking && !e.coffee && !e.errand && !e.helping && e.agent?.status === "done"
-  && DESKS.includes(e.desk) && t > (e.helpNext || 0) && !hub.focusMode;
+  && DESKS.includes(e.desk) && t > (e.helpNext || 0) && !focusMode;
 // from its desk, through stops, back to its seat (agents/entities.js walks it: waits, poses, callbacks)
 function sendDev(e, stops, t) {
   const back = toDesk(e.desk), seat = back.pop();
@@ -148,7 +151,7 @@ function teamHelps(t) {
     return;
   }
   // a thirsty plant of the office: watered
-  const plant = hub.itemsIn("office").find(it => kindOf(it) === "thirst" && (it.wear || 0) >= 60 && !it._helper && chief.svc?.uid !== it.uid);
+  const plant = itemsIn("office").find(it => kindOf(it) === "thirst" && (it.wear || 0) >= 60 && !it._helper && chief.svc?.uid !== it.uid);
   if (plant) {
     plant._helper = helper.id;
     const f = frontOf(plant), [x0, y0, x1, y1] = footOf(plant);
@@ -160,8 +163,8 @@ function teamHelps(t) {
 
 /* ---------- a tidy office, a happy team ---------- */
 export function tidiness() {
-  const all = hub.itemsIn("office"), plants = all.filter(it => kindOf(it) === "thirst"), cups = all.reduce((s, it) => s + (it.mess?.length || 0), 0);
-  const bin = all.find(it => it.type === "trashbin"), m = COFFEE.uid && hub.itemByUid(COFFEE.uid);
+  const all = itemsIn("office"), plants = all.filter(it => kindOf(it) === "thirst"), cups = all.reduce((s, it) => s + (it.mess?.length || 0), 0);
+  const bin = all.find(it => it.type === "trashbin"), m = COFFEE.uid && itemByUid(COFFEE.uid);
   let score = 100;
   score -= plants.length ? plants.reduce((s, p) => s + Math.max(0, (p.wear || 0) - 50), 0) / plants.length : 0;
   score -= cups * 4 + Math.max(0, ((bin?.wear || 0) - 60)) * 0.5 + Math.max(0, ((m?.wear || 0) - 60)) * 0.4;
@@ -189,22 +192,22 @@ function step(t) {
   if (chief.at === "service" && chief.svc && t > chief.svc.until) {
     const s = chief.svc; chief.svc = null;
     if (s.kind === "drop") { chief.carry = ""; chief.at = "free"; chiefGo("podium"); }
-    else { const it = hub.itemByUid(s.uid); if (it) finish(it, s.kind); else { chief.carry = ""; chief.at = "free"; } }
+    else { const it = itemByUid(s.uid); if (it) finish(it, s.kind); else { chief.carry = ""; chief.at = "free"; } }
   }
   if (hub.chiefBusyNow() && (chief.svc || chief.carry)) { chief.svc = null; chief.carry = ""; chief.svcArrive = null; }
   if (t - (step.last || 0) < 1000) return;
   const dt = t - (step.last || t); step.last = t;
   // the plants get thirsty
-  for (const room of ["office", "lounge", "meeting", "terrace"]) for (const it of hub.itemsIn(room)) if (kindOf(it) === "thirst") {
+  for (const room of ["office", "lounge", "meeting", "terrace"]) for (const it of itemsIn(room)) if (kindOf(it) === "thirst") {
     const w = Math.min(100, (it.wear || 0) + dt / (PLANT_HOURS * 3600000) * 100); if (Math.floor(w) !== Math.floor(it.wear || 0)) dirty = true; it.wear = w;
   }
   // Brume wakes up on a desk with cups: sometimes one goes over
   if (step.catDesk && !cat.desk) {
-    const it = step.catDesk.uid && hub.itemByUid(step.catDesk.uid), spill = hub.Incident?.get("spill");
+    const it = step.catDesk.uid && itemByUid(step.catDesk.uid), spill = hub.Incident?.get("spill");
     if (it?.mess?.length && spill && !spill.on && Math.random() < 0.35) {
       it.mess = it.mess.slice(1); trashAdd(10); spill.start(t);
       const [x0, , x1, y1] = footOf(it); spill.at = { x: (x0 + x1) / 2 + 6, y: y1 + 6 };
-      hub.toast("OUPS", "Brume a fait tomber une tasse du bureau", "Clique sur la flaque pour nettoyer, et pense à débarrasser.");
+      toast("OUPS", "Brume a fait tomber une tasse du bureau", "Clique sur la flaque pour nettoyer, et pense à débarrasser.");
     }
   }
   step.catDesk = cat.desk;
@@ -232,7 +235,7 @@ function pie(it) {
   return [["upkeep", LABEL[k][0], LABEL[k][1], w < 12 ? ({ scale: "comme neuve", thirst: "pas soif", trash: "déjà vide" }[k]) : ""]];
 }
 function act(it, id) {
-  poke(it); hub.sfx?.("tap");
+  poke(it); sfx("tap");
   if (id !== "upkeep" || !kindOf(it)) return false;
   const k = kindOf(it); serve(it, k === "printer" && it.jam ? "jam" : k); return true;
 }
@@ -262,8 +265,8 @@ function cupAt(x, y, z, seed) {
   ctx.fillStyle = "#f4f2ea"; ctx.fillRect(cx + w / 2, cy - h * 0.75, 0.5 * S, 0.9 * S);  // the handle
 }
 function overlay(it, t) {
-  const k = kindOf(it); if (!k || hub.focusMode) return;
-  const [x0, y0, x1, y1] = footOf(it), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, H = ART[hub.defOf(it.type).art]?.H || 24;
+  const k = kindOf(it); if (!k || focusMode) return;
+  const [x0, y0, x1, y1] = footOf(it), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, H = ART[defOf(it.type).art]?.H || 24;
   if (k === "desk" && it.mess?.length) {
     // on its top, by the edge where the dev sits, from one end (beside the keyboard)
     const s = surfaceOf(it) || { x: x0, y: y0, w: x1 - x0, d: y1 - y0, z: Math.min(16, H * 0.55) };

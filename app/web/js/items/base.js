@@ -10,13 +10,14 @@
 //    strip (0..70), w × h its art's size.
 
 import { hub } from "../hub.js";
+import { CATALOG, itemByUid, styleOf } from "../world/catalog.js";
 import { S, ctx } from "../core/core.js";
 import { ART } from "../svg/base.js";
 import { P } from "../iso/engine.js";
 import { PX } from "../iso/pixi.js";
 import { footOf, partsOf, surfaceOf } from "../world/place.js";
 
-export const CATALOG = [];
+export { CATALOG };  // world/catalog.js
 const mulTint = (a, b) => [16, 8, 0].reduce((v, s) => v | (Math.round(((a >> s) & 255) * ((b >> s) & 255) / 255) << s), 0);
 export class Item {
   // type, cat, name, price, room ("any" or a list), desc, styles [{ id, name, sw, map? }], kind, w, d (h for a wall
@@ -35,11 +36,11 @@ export class Item {
   artFor(style, on) { return { on, map: style.map || null, ...this.artState(style) }; }
   okIn(room) { return this.room === "any" || [].concat(this.room).includes(room); }
   // its height above the floor (the top of what stands on a surface)
-  baseZ(it) { if (!it.on_) return 0; const p = hub.itemByUid(it.on_); return p ? surfaceOf(p)?.z || 0 : 0; }
+  baseZ(it) { if (!it.on_) return 0; const p = itemByUid(it.on_); return p ? surfaceOf(p)?.z || 0 : 0; }
   /* ---------- in the room (iso/engine.js) ---------- */
   // its parts, each a piece of the world sorted by depth: [{ fp, draw }]; alpha < 1: a ghost (the buy mode)
   pieces(it, t, G, alpha = 1) {
-    const st = { ...this.artFor(hub.styleOf(it), this.state(it, t)), ...this.isoState(it, t) }, z = this.baseZ(it), back = it.rot >= 2, flip = it.rot % 2 === 1;
+    const st = { ...this.artFor(styleOf(it), this.state(it, t)), ...this.isoState(it, t) }, z = this.baseZ(it), back = it.rot >= 2, flip = it.rot % 2 === 1;
     const mo = alpha >= 1 ? hub.pieceMotion?.(it, this, t) : null;  // a chair pushed back, a plant in the draught (world/physics.js)
     const out = partsOf(it, this).map((p0, k) => {
       const p = mo ? { ...p0, x: p0.x + mo.dx, y: p0.y + mo.dy } : p0;
@@ -69,7 +70,7 @@ export class Item {
   draw2d(it, t, alpha = 1) {
     if (alpha < 1) ctx.globalAlpha = alpha;
     this.behind(it, t);
-    this.art2d?.draw(it.x, it.y, this.artFor(hub.styleOf(it), this.state(it, t)));
+    this.art2d?.draw(it.x, it.y, this.artFor(styleOf(it), this.state(it, t)));
     ctx.globalAlpha = 1;
   }
 }

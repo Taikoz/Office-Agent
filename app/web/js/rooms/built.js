@@ -14,9 +14,7 @@ import { loungers, view } from "../world/lounge.js";
 import { nameTag } from "../world/shop.js";
 import { doorSprite, drawWall, roomFloorCanvas } from "../world/decor.js";
 import { canvasPoint } from "../ui/panel.js";
-import { toast } from "../sims/progress.js";
 import { weather } from "../agents/events2.js";
-import { focusMode } from "../ui/ux.js";
 import { buy, drawBuyOverlay, drawBuyOverlayIso, drawRoomItems, hitItem, roomDepthItems } from "../world/build.js";
 import { P, anchored } from "../iso/engine.js";
 import { drawRooftops, streetHaze } from "../iso/rooftops.js";
@@ -24,6 +22,9 @@ import { isoItems, lampsOver, leftWallDecor } from "../iso/rooms.js";
 import { clockNow, dayState, drawPartyOver } from "../sims/days.js";
 import { Room } from "./base.js";
 import { doorOpen, drawDoorOpen, terraceRain } from "../world/physics.js";
+import { toast } from "../ui/feedback.js";
+import { focusMode } from "../ui/prefs.js";
+import { defOf, itemsIn } from "../world/catalog.js";
 
 export class BuiltRoom extends Room {
   get open() { return hub.con.rooms.includes(this.id); }
@@ -218,7 +219,7 @@ class MeetingRoom extends BuiltRoom {
     });
     const items = [];
     hub.meeting.who.forEach((n, i) => { const l = loungers.get(n), s = hub.MEET_SEATS[i]; if (l && s && hub.meeting.on) items.push({ pt: [s.x, s.y], draw: () => G.put(s.x, s.y, s.x, s.y, s.lift, () => this.drawMate(l, s, i, t)) }); });
-    const table = hub.itemsIn("meeting").find(it => hub.defOf(it.type).role === "conftable"), head = table ? (() => { const [x0, y0, , y1] = hub.footOf(table); return { x: x0 - 14, y: (y0 + y1) / 2 }; })() : { x: 110, y: 151 };
+    const table = itemsIn("meeting").find(it => defOf(it.type).role === "conftable"), head = table ? (() => { const [x0, y0, , y1] = hub.footOf(table); return { x: x0 - 14, y: (y0 + y1) / 2 }; })() : { x: 110, y: 151 };
     if (hub.meeting.on) items.push({ pt: [head.x, head.y], draw: () => anchored(head.x, head.y, () => this.drawChief(t, head)) });
     this.chiefItem(t, G, items);
     isoItems("meeting", t, G, items);
@@ -267,7 +268,7 @@ function stepDeckWx(t) {
 }
 // on the deck's plane (2D floor units): drifts of snow, puddles with the rain's rings
 function drawDeckWx(R, t, raining) {
-  const { snow, wet } = deckWx, still = hub.focusMode;
+  const { snow, wet } = deckWx, still = focusMode;
   if (snow > 0.01) {
     ctx.globalAlpha = Math.min(0.85, snow * 0.9); px(0, 70, R.w, R.h - 70, "#f2f6fa");  // the layer, thicker as it falls
     for (let i = 0; i < 220; i++) {  // drifts over it, bluish in their hollows
@@ -301,8 +302,8 @@ class TerraceRoom extends BuiltRoom {
   // the swing…), the bar's counter, the grill, around the fire pit; with nothing bought, the old places
   partySpots() {
     const out = [];
-    for (const it of hub.itemsIn("terrace")) {
-      const d = hub.defOf(it.type), [x0, y0, x1, y1] = hub.footOf(it), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    for (const it of itemsIn("terrace")) {
+      const d = defOf(it.type), [x0, y0, x1, y1] = hub.footOf(it), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
       if (d.visit === "terrace" || d.act === "read") out.push(...hub.spotsOf(it).map(sp => ({ ...sp, pose: { seated: true, ...(d.pose || {}) } })));
       else if (d.bar && it.type !== "bar") out.push(...hub.spotsOf(it).map(sp => ({ ...sp, pose: { hold: "pint" } })));  // at the counter (items/bar.js)
       else if (it.type === "bar") for (const k of [0.25, 0.5, 0.75]) out.push(it.rot % 2 ? { x: x1 + 6, y: y0 + (y1 - y0) * k, face: [-1, 0], pose: { cup: true, hold: "pint" } } : { x: x0 + (x1 - x0) * k, y: y1 + 6, face: [0, -1], pose: { cup: true, hold: "pint" } });
@@ -452,7 +453,7 @@ class TerraceRoom extends BuiltRoom {
     sp([0, R.h, 14], [0, 70, 14], 4);
     sp([0, 70, 14], [R.w, 70, 14], 4);
     const glow = (q, r, col, a) => { ctx.globalAlpha = a; px(q.x - r, q.y - r, r * 2, r * 2, col); ctx.globalAlpha = 1; };
-    for (const it of hub.itemsIn("terrace")) {  // what shines: the bar's neon, the fire pits
+    for (const it of itemsIn("terrace")) {  // what shines: the bar's neon, the fire pits
       const [x0, y0, x1, y1] = hub.footOf(it), c = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
       if (it.type === "bar" && lit) glow(P(c.x, y0 + 3, 36), 9, "#ff5fa2", 0.12);
       if (it.type === "firepit" && (lit || season === "hiver")) glow(P(c.x, c.y, 8), 12, "#ff9f43", 0.14 + (still ? 0 : Math.sin(t / 120) * 0.03));

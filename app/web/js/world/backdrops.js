@@ -9,6 +9,8 @@ import { hub, provide } from "../hub.js";
 import { H, S, W } from "../core/core.js";
 import { SKY, skyPhase } from "../svg/sky.js";
 import { THEME_DOORS, THEME_FLOORS, THEME_WALLS } from "./decor.js";
+import { focusMode } from "../ui/prefs.js";
+import { defOf, itemsIn } from "./catalog.js";
 
 const rnd = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 
@@ -16,7 +18,7 @@ export function roomTheme(room) {
   const d = hub.decor?.[room]; if (!d) return null;
   for (const [list, k] of [[THEME_WALLS, "wall"], [THEME_FLOORS, "floor"], [THEME_DOORS, "door"]]) { const f = list.find(x => x[0] === d[k]); if (f) return f[2]; }
   const n = {};
-  for (const it of hub.itemsIn?.(room) || []) { const th = hub.defOf(it.type)?.theme; if (th) n[th] = (n[th] || 0) + 1; }
+  for (const it of itemsIn(room) || []) { const th = defOf(it.type)?.theme; if (th) n[th] = (n[th] || 0) + 1; }
   const best = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
   return best && best[1] >= 3 ? best[0] : null;
 }
@@ -301,7 +303,7 @@ export function drawBackdrop(room, ctx, t = performance.now()) {
   const { h, phase } = skyPhase(), dark = phase === "night";
   ctx.imageSmoothingEnabled = false; ctx.drawImage(stillCanvas(id, phase, h, dark), 0, 0);
   ctx.save(); ctx.setTransform(S, 0, 0, S, 0, 0);
-  try { B.move(ctx, t, phase, dark, !!hub.focusMode); } finally { ctx.restore(); }
+  try { B.move(ctx, t, phase, dark, !!focusMode); } finally { ctx.restore(); }
   return true;
 }
 export const BACKDROP_THEMES = Object.keys(BACKDROPS);

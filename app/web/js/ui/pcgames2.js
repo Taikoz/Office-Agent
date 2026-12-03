@@ -6,7 +6,7 @@
 // laptop): a ladybird between pipes, the town behind.
 
 import { PC_GAMES } from "./pcgames.js";
-import { sfx } from "../sims/progress.js";
+import { sfx } from "./feedback.js";
 
 const W = 160, H = 100;
 const rnd = (a, b) => a + Math.random() * (b - a);

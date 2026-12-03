@@ -8,12 +8,12 @@ import { CHIEF_NAME, H, TEAM, W, ctx, ents, px, fillScreen } from "../core/core.
 import { SaveSlot } from "../save/slot.js";
 import { crewAdd } from "./crew.js";
 import { LD, LOUNGE_CORRIDOR, loungeSay, loungers, pick, sendTo } from "../world/lounge.js";
-import { sfx, toast } from "./progress.js";
-import { focusMode } from "../ui/ux.js";
 import { earn, saveWallet, wallet } from "./money.js";
 import { cooking, eaters } from "../social/kitchen.js";
 import { addMoodlet, traitK } from "./moods.js";
 import { wantEvent } from "./wants.js";
+import { sfx, toast } from "../ui/feedback.js";
+import { focusMode } from "../ui/prefs.js";
 
 export const CLOCK_Q = new URLSearchParams(location.search);
 export function clockNow() {

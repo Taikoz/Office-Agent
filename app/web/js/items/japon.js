@@ -15,7 +15,6 @@ import { isStuck } from "../core/data.js";
 import { say } from "../social/people.js";
 import { crewAdd } from "../sims/crew.js";
 import { addMoodlet } from "../sims/moods.js";
-import { sfx, toast } from "../sims/progress.js";
 import { clockNow } from "../sims/days.js";
 import { shade } from "../svg/base.js";
 import { enqueue } from "../ui/actions.js";
@@ -28,13 +27,16 @@ import { FrameArt, Win } from "./catalog2.js";
 import { NEON, Neon, neonArt, ttext } from "./walldeco.js";
 import { StyledDesk } from "./desk.js";
 import { ChiefDesk } from "./chiefdesk.js";
+import { sfx, toast } from "../ui/feedback.js";
+import { focusMode } from "../ui/prefs.js";
+import { styleOf } from "../world/catalog.js";
 
 const THEME = "japon";
 const sty = (list, key = "c") => list.map(([id, name, sw, more]) => ({ id, name, sw, ...(more || { [key]: sw }) }));
 const pick = list => list[Math.floor(Math.random() * list.length)];
 const now = () => Date.now();
 const anim = (t, ms) => Math.floor(t / ms);
-const still = () => !!hub.focusMode;
+const still = () => !!focusMode;
 const japon = def => ({ theme: THEME, room: "any", ...def });
 const s_ = n => n > 1 ? "s" : "";
 const WOODS = sty([["sombre", "Bois sombre", "#3a2a1e"], ["hinoki", "Hinoki", "#c9a46a"], ["laque", "Laque noire", "#1c1c22"]]);
@@ -143,7 +145,7 @@ new Seat(japon({ type: "zaisu", cat: "fauteuils", act: "read", name: "Chaise zai
 /* ---------- tables, desks ---------- */
 // the kotatsu: its warmth (fatigue down, mood up) for whoever is in the room, the tea steaming
 new class extends Gadget {
-  isoState(it, t) { return { c: hub.styleOf(it).c, on: now() < (it.warmUntil || 0), frame: still() ? 0 : anim(t, 300) % 8 }; }
+  isoState(it, t) { return { c: styleOf(it).c, on: now() < (it.warmUntil || 0), frame: still() ? 0 : anim(t, 300) % 8 }; }
 }(japon({ type: "kotatsu", cat: "tables", name: "Kotatsu", price: 1100, w: 20, d: 20, rots: 1, art: "isokotatsu", surface: { z: 7.6 },
   desc: "Une table basse chauffante sous sa couette, un service à thé, un panier de mandarines. Clic : s'y glisser avec un thé ; toute la pièce se réchauffe.",
   styles: sty([["rouge", "Couette rouge", "#c0303a"], ["indigo", "Couette indigo", "#2a3a6a"], ["vert", "Couette vert thé", "#5a7a3a"]]),
@@ -159,7 +161,7 @@ new StyledDesk(japon({ type: "deskjapon", cat: "bureau", room: "office", worksta
   styles: [{ id: "hinoki", name: "Hinoki", sw: "#c9a46a", w: "#c9a46a" }, { id: "sombre", name: "Bois sombre", sw: "#5a3a24", w: "#5a3a24" }, { id: "laque", name: "Laque noire", sw: "#2a2a30", w: "#2a2a30" }] }));
 // the sensei's dais: the chief's desk of the theme; ChiefOS opens there as ZEN (ui/chiefos.js osSkin); he can meditate
 new class extends ChiefDesk {
-  isoState(it, t) { return { w: hub.styleOf(it).w, frame: still() ? 0 : anim(t, 350) % 8, on: now() < (it.zenUntil || 0) }; }
+  isoState(it, t) { return { w: styleOf(it).w, frame: still() ? 0 : anim(t, 350) % 8, on: now() < (it.zenUntil || 0) }; }
   pie(it) { return [...super.pie(it), ["zazen", "🧘", "Méditer"]]; }
   perform(it, id) {
     if (id !== "zazen") return super.perform(it, id);
@@ -193,7 +195,7 @@ new class extends Gadget {
   }]] }));
 // the maneki-neko: its paw beckons faster with each MR the agents opened
 new class extends Gadget {
-  isoState(it, t) { const n = agents().filter(a => a.game?.mr).length; return { c: hub.styleOf(it).c, frame: still() ? 0 : anim(t, Math.max(140, 700 - n * 120)) % 4 }; }
+  isoState(it, t) { const n = agents().filter(a => a.game?.mr).length; return { c: styleOf(it).c, frame: still() ? 0 : anim(t, Math.max(140, 700 - n * 120)) % 4 }; }
 }(japon({ type: "maneki", cat: "deco", name: "Maneki-neko", price: 380, w: 8, d: 8, rots: 1, art: "isomaneki",
   desc: "Le chat porte-bonheur sur son coussin, sa clochette, sa pièce d'or. Sa patte fait signe d'autant plus vite que les agents ont ouvert de MR. Clic : le caresser pour la chance.",
   styles: sty([["blanc", "Blanc", "#f4f2ea"], ["or", "Doré", "#e8c25a"], ["noir", "Noir", "#2a2a30"]]),

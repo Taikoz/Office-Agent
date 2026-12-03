@@ -8,7 +8,6 @@ import { mate } from "../sims/crew.js";
 import { Incident } from "../incidents/base.js";
 import { SHOP, renderShop, shop } from "../world/shop.js";
 import { esc } from "../core/data.js";
-import { sfx } from "../sims/progress.js";
 import { weather } from "../agents/events2.js";
 import { SKILLS, saveSkills, skillBook } from "../sims/skills.js";
 import { earn, fmtSim, saveWallet, wallet } from "../sims/money.js";
@@ -22,6 +21,7 @@ import { openChiefOs, renderChiefOs } from "../ui/chiefos.js";
 import { careerBook, isVacant, saveCareers } from "../sims/careers.js";
 import { DOG_NAME, DOG_PRICE, adoptDog, petBook } from "../world/pets.js";
 import { WEATHER_FR } from "../world/seasons.js";
+import { sfx } from "../ui/feedback.js";
 
 const CHEATS = {
   "testingcheats true": () => openChiefOs("dev"), "testingcheats on": () => openChiefOs("dev"),

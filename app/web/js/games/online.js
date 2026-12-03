@@ -13,7 +13,7 @@ import { footState, footView } from "./babyfoot.js";
 import { dartsAimAt, dartsNetStart, dartsState, dartsView } from "./darts.js";
 import { call, net } from "../world/peers.js";
 import { setView, view } from "../world/lounge.js";
-import { sfx, toast } from "../sims/progress.js";
+import { sfx, toast } from "../ui/feedback.js";
 
 export const DUEL_GAMES = { pingpong: ["🏓", "ping-pong"], babyfoot: ["⚽", "baby-foot"], darts: ["🎯", "fléchettes"] };
 export const CHEERS = { clap: "👏", wow: "😮", laugh: "😂", fire: "🔥", love: "❤️" };

@@ -4,7 +4,7 @@
 // save wins (index.html restores it before the game starts). Menu: save now, export to a file, import a file.
 
 import { SaveSlot } from "./slot.js";
-import { toast } from "../sims/progress.js";
+import { toast } from "../ui/feedback.js";
 
 const SAVE_SKIP = new Set(["office-saved-at"]);
 let saveRefused = false, lastSaveSig = "", lastSaveAt = +(localStorage.getItem("office-saved-at") || 0) || 0;

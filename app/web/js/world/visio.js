@@ -13,7 +13,7 @@ import { BUST_BOX, lookTraits } from "../svg/figures.js";
 import { CHIEF_LOOK } from "./chief.js";
 import { chiefHat } from "./chiefedit.js";
 import { EMOTE_INFO, call, net } from "./peers.js";
-import { sfx, toast } from "../sims/progress.js";
+import { sfx, toast } from "../ui/feedback.js";
 
 const box = document.createElement("section");
 box.id = "visio"; box.hidden = true; box.setAttribute("aria-label", "Appel vidéo");

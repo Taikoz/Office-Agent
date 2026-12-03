@@ -7,10 +7,11 @@ import { CHIEF_NAME, COFFEE, TEAM, chief, ents } from "../core/core.js";
 import { crewAdd } from "../sims/crew.js";
 import { addMoodlet } from "../sims/moods.js";
 import { atHome } from "../sims/days.js";
-import { sfx, toast } from "../sims/progress.js";
 import { Happening } from "../happenings/base.js";
 import { converse } from "./dialogue.js";
 import { loungeSay, loungers } from "../world/lounge.js";
+import { sfx, toast } from "../ui/feedback.js";
+import { focusMode } from "../ui/prefs.js";
 
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const seated = () => [...ents.values()].filter(e => e.who && e.seated && !e.leaving && !e.queued && !e.asking);
@@ -27,7 +28,7 @@ function play(talk, who) {
 /* ---------- desk neighbours and the coffee machine ---------- */
 let nextDesk = performance.now() + 30000;
 function stepOfficeTalk(t) {
-  if (hub.focusMode) return;
+  if (focusMode) return;
   // two neighbours talk now and then (not when one is blocked or asking)
   if (t > nextDesk) {
     nextDesk = t + 35000 + Math.random() * 30000;

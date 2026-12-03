@@ -16,7 +16,6 @@ import { say } from "../social/people.js";
 import { crewAdd } from "../sims/crew.js";
 import { addMoodlet } from "../sims/moods.js";
 import { spend } from "../sims/money.js";
-import { sfx, toast } from "../sims/progress.js";
 import { clockNow } from "../sims/days.js";
 import { shade } from "../svg/base.js";
 import { enqueue } from "../ui/actions.js";
@@ -30,13 +29,16 @@ import { NEON, Neon, both, neonArt, tpath, ttext } from "./walldeco.js";
 import { StyledDesk } from "./desk.js";
 import { tileCanvas } from "../world/decor.js";
 import { ChiefDesk } from "./chiefdesk.js";
+import { sfx, toast } from "../ui/feedback.js";
+import { focusMode } from "../ui/prefs.js";
+import { styleOf } from "../world/catalog.js";
 
 const THEME = "plage";
 const sty = (list, key = "c") => list.map(([id, name, sw, more]) => ({ id, name, sw, ...(more || { [key]: sw }) }));
 const pick = list => list[Math.floor(Math.random() * list.length)];
 const now = () => Date.now();
 const anim = (t, ms) => Math.floor(t / ms);
-const still = () => !!hub.focusMode;
+const still = () => !!focusMode;
 const beach = def => ({ theme: THEME, room: "any", ...def });
 const s_ = n => n > 1 ? "s" : "";
 const others = room => hub.peopleIn(room).filter(n => n !== CHIEF_NAME);
@@ -170,7 +172,7 @@ new StyledDesk(beach({ type: "desksurf", cat: "bureau", room: "office", workstat
 // the lifeguard tower: the chief's desk of the theme; ChiefOS opens there as TROPIC (ui/chiefos.js osSkin); from up
 // there he watches the swimmers, the agents in trouble
 new class extends ChiefDesk {
-  isoState(it, t) { return { w: hub.styleOf(it).w, frame: still() ? 0 : anim(t, 300) % 8, on: now() < (it.whistleUntil || 0) }; }
+  isoState(it, t) { return { w: styleOf(it).w, frame: still() ? 0 : anim(t, 300) % 8, on: now() < (it.whistleUntil || 0) }; }
   pie(it) { return [...super.pie(it), ["watch", "🛟", "Surveiller la baignade"]]; }
   perform(it, id) {
     if (id !== "watch") return super.perform(it, id);

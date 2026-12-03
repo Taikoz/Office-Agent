@@ -5,10 +5,12 @@ import { hub, provide } from "../hub.js";
 import { DESKS, S, chief, ctx, ents, px, roomSize, withCtx } from "../core/core.js";
 import { lampLit } from "../items/lamp.js";
 import { ART } from "../svg/base.js";
-import { buy, defOf, drawItem, drawRoomItems, itemsIn } from "../world/build.js";
+import { buy, drawItem, drawRoomItems } from "../world/build.js";
 import { footOf, rotPt } from "../world/place.js";
 import { P, roomDepth } from "./engine.js";
 import { PX } from "./pixi.js";
+import { focusMode } from "../ui/prefs.js";
+import { defOf, itemsIn, styleOf } from "../world/catalog.js";
 
 // the objects bought for this room standing in it (rugs and wall objects are painted with the floor and the walls):
 // each part of each one, a piece of the world sorted by depth (world/place.js partsOf)
@@ -54,7 +56,7 @@ function lightsOf(room, t, night) {
     if (d.light && lampLit(it)) {
       const [x0, y0, x1, y1] = footOf(it), at = d.lightAt && rotPt(d, it.rot || 0, ...d.lightAt);  // where its light is (an arc lamp: under its dome)
       const flick = it.type === "chandelier" || it.type === "candles" ? 0.93 + 0.07 * Math.sin(t / 90 + it.uid) * Math.sin(t / 37) : 1;
-      push(at ? it.x + at[0] : (x0 + x1) / 2, at ? it.y + at[1] : (y0 + y1) / 2, d.light, (d.lightR || 46) * 1.15, hub.styleOf(it).lc || d.lc || "#ffd678", flick, it.type === "lampled" ? 5 : 3);
+      push(at ? it.x + at[0] : (x0 + x1) / 2, at ? it.y + at[1] : (y0 + y1) / 2, d.light, (d.lightR || 46) * 1.15, styleOf(it).lc || d.lc || "#ffd678", flick, it.type === "lampled" ? 5 : 3);
     }
     if (!night) continue;
     // the screens at night, only when they are on: the TV flickers, the arcade's colours, the aquarium's blue water
@@ -74,7 +76,7 @@ function lightsOf(room, t, night) {
 // the neon signs and wall lamps: where they shine on the floor (for the sprites near them)
 function glowLights(room, glows) {
   const R = roomSize(room);
-  return glows.map(it => { const d = defOf(it.type), st = hub.styleOf(it), a = it.x + d.w / 2; return { fl: it.side === "left" ? [8, R.h - a] : [a, FY + 8], fr: 34, color: st.c || st.sw || "#ff4fb8", power: 0.7 }; });
+  return glows.map(it => { const d = defOf(it.type), st = styleOf(it), a = it.x + d.w / 2; return { fl: it.side === "left" ? [8, R.h - a] : [a, FY + 8], fr: 34, color: st.c || st.sw || "#ff4fb8", power: 0.7 }; });
 }
 const state = new Map();  // room → { n, lights, tint }: for the sprites of the next frame (spriteTint)
 // the light of a sprite standing at (fx, fy) on the floor, as a colour to multiply it by
@@ -96,12 +98,12 @@ export function lampsOver(room) {
   hub.physicsTop?.(room, performance.now());  // steam, dust motes in the sun
 }
 function lightsAndNight(room) {
-  const t = performance.now(), n = hub.focusMode ? 0 : (hub.nightLevel?.() || 0) * 1.25;
+  const t = performance.now(), n = focusMode ? 0 : (hub.nightLevel?.() || 0) * 1.25;
   const glows = hub.Happening.get("power").on && room === "office" ? [] : itemsIn(room).filter(it => { const d = defOf(it.type); return d.glow && d.kind === "wall" && !it.off; });
   const lights = lightsOf(room, t, n > 0);
   // the colour of the hour: warm late in the afternoon, pink at dawn
   const d = hub.clockNow(), h = d.getHours() + d.getMinutes() / 60, dusk = h > 16 && h < 20 ? Math.sin(Math.PI * (h - 16) / 4) : 0, dawn = h > 6 && h < 8.5 ? Math.sin(Math.PI * (h - 6) / 2.5) : 0;
-  const k = hub.focusMode ? 0 : Math.max(dusk, dawn), [, tg, tb] = dusk >= dawn ? [255, 196, 140] : [255, 214, 222];
+  const k = focusMode ? 0 : Math.max(dusk, dawn), [, tg, tb] = dusk >= dawn ? [255, 196, 140] : [255, 214, 222];
   const tint = k ? (255 << 16) | (Math.round(255 - (255 - tg) * k) << 8) | Math.round(255 - (255 - tb) * k) : 0xffffff;
   state.set(room, { n, lights: [...lights, ...(n > 0 ? glowLights(room, glows) : [])], tint });
   PX.tint = tint;
@@ -130,7 +132,7 @@ function lightsAndNight(room) {
     lg.setTransform(1, 0, 0, 1, 0, 0); lg.globalCompositeOperation = "source-over"; lg.clearRect(0, 0, W, H); lg.setTransform(tf); lg.globalCompositeOperation = "lighter";
     for (const L of lights) { const [R, G, B] = rgb(L.color), a = 0.2 * n * L.power; pool(lg, L.floor[0], L.floor[1], L.r, g => { g.addColorStop(0, `rgba(${R},${G},${B},${a})`); g.addColorStop(1, `rgba(${R},${G},${B},0)`); }); }
     for (const it of glows) {
-      const dd = defOf(it.type), st = hub.styleOf(it), [R, G, B] = rgb(st.c || st.sw || "#ff4fb8"), p = hub.ISO.wallPt(it.side || "back", it.x + dd.w / 2, it.y + dd.h / 2);
+      const dd = defOf(it.type), st = styleOf(it), [R, G, B] = rgb(st.c || st.sw || "#ff4fb8"), p = hub.ISO.wallPt(it.side || "back", it.x + dd.w / 2, it.y + dd.h / 2);
       blob(lg, p.x * S, p.y * S, (Math.max(dd.w, dd.h) * 0.5 + 18) * S, g => { g.addColorStop(0, `rgba(${R},${G},${B},${0.3 * n})`); g.addColorStop(1, `rgba(${R},${G},${B},0)`); });
     }
     lg.setTransform(1, 0, 0, 1, 0, 0); lg.globalCompositeOperation = "destination-in"; lg.drawImage(ctx.canvas, 0, 0);
@@ -174,7 +176,7 @@ function peopleIn(room) {
   return out;
 }
 export function floorShade(room, t) {
-  if (hub.focusMode) return;
+  if (focusMode) return;
   const R = roomSize(room), g = ctx, sun = sunNow(t), patches = [], night = hub.nightLevel?.() || 0, all = itemsIn(room);
   const solids = all.filter(it => { const d = defOf(it.type); return d.kind !== "rug" && d.kind !== "wall" && !it.on_ && !d.walkable; });
   g.save(); g.scale(S, S);  // floor units (the floor's transform works in pixels, like px)

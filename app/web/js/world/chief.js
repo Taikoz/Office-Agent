@@ -7,6 +7,8 @@ import { OFFICE_SPOTS, spotsOf } from "./place.js";
 import { ART } from "../svg/base.js";
 import { SPRITES } from "../svg/sprites.js";
 import { bubble, drawPerson, headroom, stepOf } from "./scene.js";
+import { focusMode } from "../ui/prefs.js";
+import { defOf } from "./catalog.js";
 
 /* ---------- the chief: yours to move ---------- */
 // The chief goes where you click: anywhere on the office floor, to the coffee machine, the console, the podium, or through
@@ -120,7 +122,7 @@ export function chiefLoungeAct(actId, uid = null) {
 // the chief uses an object bought: in the break room, its activity; in any other room he goes there and does it the
 // same way, on its spot (world/interact.js)
 export function chiefUseItem(it) {
-  const actId = hub.defOf(it.type).act, act = actId && hub.Activity.get(actId); if (!act) return;
+  const actId = defOf(it.type).act, act = actId && hub.Activity.get(actId); if (!act) return;
   if (it.room !== "lounge") return hub.chiefUse(it, { sit: true, pose: act.pose, then: () => {
     chief.bubble = act.chief.line || act.task; chief.until = performance.now() + 3000;
     hub.crewAdd?.(CHIEF_NAME, Object.fromEntries(Object.entries(act.chief.fx || {}).map(([k, v]) => [k, v / 2])));  // once, not per minute
@@ -132,7 +134,7 @@ export function chiefUseItem(it) {
 
 function stepChief(dt, t) {
   // the team needs him: back to the podium, from the break room if need be
-  if (hub.chiefBusyNow() || hub.focusMode) {
+  if (hub.chiefBusyNow() || focusMode) {
     if (chief.room !== "office") { if (!chief.lpath.length || chief.lpath.at(-1)?.on === undefined) chiefToOffice(); }
     else if (chief.at !== "podium") { chief.cup = false; chief.coffeeUntil = 0; chiefGo("podium"); }
   }

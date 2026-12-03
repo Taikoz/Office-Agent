@@ -12,7 +12,6 @@ import { say } from "../social/people.js";
 import { crewAdd } from "../sims/crew.js";
 import { addMoodlet } from "../sims/moods.js";
 import { spend } from "../sims/money.js";
-import { sfx, toast } from "../sims/progress.js";
 import { clockNow } from "../sims/days.js";
 import { shade } from "../svg/base.js";
 import { Item } from "./base.js";
@@ -23,13 +22,16 @@ import { FrameArt, Win } from "./catalog2.js";
 import { WallArt, WallDeco } from "./walldeco.js";
 import { StyledDesk } from "./desk.js";
 import { ChiefDesk } from "./chiefdesk.js";
+import { sfx, toast } from "../ui/feedback.js";
+import { focusMode } from "../ui/prefs.js";
+import { styleOf } from "../world/catalog.js";
 
 const THEME = "magie";
 const sty = (list, key = "c") => list.map(([id, name, sw, more]) => ({ id, name, sw, ...(more || { [key]: sw }) }));
 const pick = list => list[Math.floor(Math.random() * list.length)];
 const now = () => Date.now();
 const anim = (t, ms) => Math.floor(t / ms);
-const still = () => !!hub.focusMode;
+const still = () => !!focusMode;
 const STONES = sty([["gris", "Pierre grise", "#8d8a80"], ["blonde", "Pierre blonde", "#c9b48a"], ["sombre", "Pierre sombre", "#5a5866"], ["moussue", "Pierre moussue", "#7f8a74", { c: "#7f8a74", moss: true }]]);
 const WOODS = sty([["chene", "Chêne sombre", "#4a2f1e"], ["noyer", "Noyer", "#5c3d27"], ["ebene", "Ébène", "#2a2026"]], "w");
 const HOUSES = [["Phénix", "🔥", "#c0303a"], ["Dragon", "🐉", "#2f7a45"], ["Licorne", "🦄", "#3a7ac0"], ["Griffon", "🦅", "#d4a640"]];
@@ -42,7 +44,7 @@ const magic = def => ({ theme: THEME, room: "any", ...def });
 
 /* ---------- walls to compose: straight, arch, stained glass, pillar ---------- */
 class CastleWall extends Colored {
-  isoState(it, t) { return { ...super.isoState(it, t), lit: hub.nightLevel?.() > 0, moss: !!hub.styleOf(it).moss }; }
+  isoState(it, t) { return { ...super.isoState(it, t), lit: hub.nightLevel?.() > 0, moss: !!styleOf(it).moss }; }
 }
 const wall = def => new CastleWall(magic({ cat: "cloisons", shelf: "murs", w: 24, d: 4, rots: 4, styles: STONES, ...def }));
 wall({ type: "castlewall", name: "Mur de château", price: 300, art: "isocastlewall",
@@ -52,7 +54,7 @@ wall({ type: "castlearch", name: "Mur à arche ogivale", price: 450, art: "isoca
 wall({ type: "castlewin", name: "Mur à vitrail", price: 650, art: "isocastlewin",
   desc: "Une lancette de verre coloré serti de plomb dans le mur ; le soir, elle s'allume de l'intérieur." });
 new class extends Lamp {
-  isoState(it, t) { return { frame: still() ? 0 : anim(t, 160) % 3, ...(hub.styleOf(it).moss ? { moss: true } : {}), c: hub.styleOf(it).c }; }
+  isoState(it, t) { return { frame: still() ? 0 : anim(t, 160) % 3, ...(styleOf(it).moss ? { moss: true } : {}), c: styleOf(it).c }; }
 }(magic({ type: "castlepillar", cat: "cloisons", shelf: "murs", name: "Pilier à torche", price: 380, w: 8, d: 8, rots: 1, art: "isocastlepillar", light: 34,
   desc: "Pour finir un mur ou tourner un angle : un pilier carré, sa torche qui crépite. Clic : l'allumer, l'éteindre.", styles: STONES }));
 
@@ -98,7 +100,7 @@ new Seat(magic({ type: "throne", cat: "fauteuils", act: "read", name: "Fauteuil 
 
 /* ---------- tables, desk ---------- */
 new class extends Gadget {
-  isoState(it, t) { return { w: hub.styleOf(it).w, frame: still() ? 0 : anim(t, 200) % 6 }; }
+  isoState(it, t) { return { w: styleOf(it).w, frame: still() ? 0 : anim(t, 200) % 6 }; }
 }(magic({ type: "refectory", cat: "tables", name: "Table de réfectoire", price: 1800, w: 56, d: 24, rots: 2, art: "isorefectory", surface: { z: 14.6, rect: [0, 6, 56, 12] }, visit: "terrace", pose: { seated: true },
   spots: [10, 28, 46].flatMap(x => [{ x, y: 2, face: [0, 1], lift: 3 }, { x, y: 22, face: [0, -1], lift: 3 }]),
   desc: "La longue table de chêne et ses deux bancs, bougeoirs, gobelets et assiettes : six convives. Clic : organiser un festin pour toute la pièce.",
@@ -112,7 +114,7 @@ new class extends Gadget {
     if (people.length) setTimeout(() => say(pick(people), pick(["Du poulet rôti ! 🍗", "Les tartes à la citrouille 🥧", "Encore un peu de jus de citrouille ?"]), 3000), 1000);
   }]] }));
 new class extends Gadget {
-  isoState(it, t) { return { w: hub.styleOf(it).w, frame: still() ? 0 : anim(t, 400) % 2 }; }
+  isoState(it, t) { return { w: styleOf(it).w, frame: still() ? 0 : anim(t, 400) % 2 }; }
 }(magic({ type: "potiontable", cat: "tables", name: "Table de potions", price: 950, w: 28, d: 14, rots: 4, art: "isopotiontable", surface: { z: 14.6 },
   desc: "Fioles colorées (l'une bouillonne), mortier, grimoire ouvert, petit chaudron. Clic : préparer une potion… au hasard.",
   styles: sty([["noyer", "Noyer usé", "#5a3a24"], ["chene", "Chêne", "#7a5236"]], "w"),
@@ -128,7 +130,7 @@ new StyledDesk(magic({ type: "deskwizard", cat: "bureau", room: "office", workst
 
 // the headmaster's desk: the chief's desk of the theme; ChiefOS opens there as a grimoire (ui/chiefos.js osSkin)
 new class extends ChiefDesk {
-  isoState(it, t) { return { w: hub.styleOf(it).w, leather: hub.styleOf(it).leather, frame: still() ? 0 : anim(t, 400) % 12 }; }
+  isoState(it, t) { return { w: styleOf(it).w, leather: styleOf(it).leather, frame: still() ? 0 : anim(t, 400) % 12 }; }
 }(magic({ type: "chiefdeskmagic", chiefDesk: true, osSkin: "grimoire", cat: "bureau", name: "Bureau du directeur", price: 3000, room: "office", unique: true, w: 34, d: 16, art: "isochiefdeskmagic",
   spots: [{ x: 17, y: 24, face: [0, -1] }],
   desc: "Ton bureau de directeur d'école : caissons sculptés, étoile d'or, grimoire ouvert dont les runes brillent, boule de cristal, plume, chandelles, petit planétaire qui tourne. Assis là, ChiefOS s'ouvre en Grimoire.",
@@ -137,7 +139,7 @@ new class extends ChiefDesk {
 
 /* ---------- magic things ---------- */
 new class extends Gadget {
-  isoState(it, t) { return { c: hub.styleOf(it).c, frame: still() ? 0 : anim(t, 260) % 12, still: still() }; }
+  isoState(it, t) { return { c: styleOf(it).c, frame: still() ? 0 : anim(t, 260) % 12, still: still() }; }
 }(magic({ type: "cauldron", cat: "deco", name: "Chaudron bouillonnant", price: 700, w: 14, d: 14, rots: 1, art: "isocauldron",
   desc: "Un gros chaudron de fonte sur ses braises, la potion qui bouillonne et fume. Clic : touiller, ou servir une louche à toute la pièce.",
   styles: sty([["vert", "Potion verte", "#51cf66"], ["violet", "Potion violette", "#b48cff"], ["bleu", "Potion bleue", "#3bc4ff"], ["rouge", "Potion rouge", "#ff6b6b"]]),
@@ -149,7 +151,7 @@ new class extends Gadget {
       say(CHIEF_NAME, "Une louche chacun, ça requinque ! 🍵", 3000); setTimeout(() => say(pick(people), pick(["Ça pique un peu… 😵", "Hmm, goût myrtille ! 🫐", "Je vois des couleurs ✨"]), 3000), 900); sfx("achievement");
     }]] }));
 new class extends Gadget {
-  isoState(it, t) { return { w: hub.styleOf(it).w, frame: still() ? 0 : anim(t, 300) % 4, still: still() }; }
+  isoState(it, t) { return { w: styleOf(it).w, frame: still() ? 0 : anim(t, 300) % 4, still: still() }; }
 }(magic({ type: "grimoires", cat: "bibliotheque", act: "read", name: "Bibliothèque de grimoires", price: 1600, w: 30, d: 8, rots: 2, art: "isogrimoires", spots: [{ x: 15, y: 14, face: [0, -1] }],
   desc: "Quatre étagères de grimoires reliés de cuir à filets d'or, une bougie… et un livre qui flotte au-dessus en tournant ses pages. Clic : lire un sortilège.",
   styles: WOODS,
@@ -164,7 +166,7 @@ new class extends Gadget {
     crewAdd(CHIEF_NAME, { ennui: -14, moral: 4, fatigue: 3 }); addMoodlet(CHIEF_NAME, "broom", "🧹", "Un tour de balai", 5, 60); sfx("achievement");
   }]] }));
 new class extends Gadget {
-  isoState(it, t) { return { c: hub.styleOf(it).c, frame: still() ? 0 : anim(t, 600) % 7, still: still() }; }
+  isoState(it, t) { return { c: styleOf(it).c, frame: still() ? 0 : anim(t, 600) % 7, still: still() }; }
 }(magic({ type: "owlperch", cat: "deco", name: "Perchoir à hibou", price: 650, w: 10, d: 10, rots: 1, art: "isoowlperch",
   desc: "Un hibou sur son perchoir : il cligne des yeux, tourne la tête. Clic : envoyer un hibou à un dev, avec tes félicitations.",
   styles: sty([["fauve", "Hibou fauve", "#8a6a4a"], ["neige", "Harfang des neiges", "#e6e2d8"], ["gris", "Hibou gris", "#7a7a80"]]),
@@ -188,7 +190,7 @@ new class extends Gadget {
     say(CHIEF_NAME, "Que la répartition commence ! 🎩", 2500); sfx("achievement");
   }]] }));
 new class extends Gadget {
-  isoState(it, t) { return { c: hub.styleOf(it).c, frame: still() ? 0 : anim(t, 250) % 6 }; }
+  isoState(it, t) { return { c: styleOf(it).c, frame: still() ? 0 : anim(t, 250) % 6 }; }
 }(magic({ type: "crystalball", cat: "deco", name: "Boule de cristal", price: 520, kind: "top", w: 6, d: 6, rots: 1, art: "isocrystalball",
   desc: "Sur un pied de laiton, une brume qui tourne à l'intérieur. Se pose sur une table ou un bureau. Clic : lire l'avenir (de l'équipe).",
   styles: sty([["mauve", "Brume mauve", "#b48cff"], ["bleue", "Brume bleue", "#3bc4ff"], ["verte", "Brume verte", "#51cf66"]]),

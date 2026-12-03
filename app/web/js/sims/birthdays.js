@@ -4,10 +4,10 @@
 import { hub, provide } from "../hub.js";
 import { TEAM, hash } from "../core/core.js";
 import { SaveSlot } from "../save/slot.js";
-import { sfx, toast } from "./progress.js";
 import { RECIPES, dish } from "../social/kitchen.js";
 import { addMoodlet } from "./moods.js";
 import { CLOCK_Q, clockNow, workHours } from "./days.js";
+import { sfx, toast } from "../ui/feedback.js";
 
 const bdayDone = new SaveSlot("office-bday", { day: "" }).data;
 const dayOfYear = (d = clockNow()) => Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);

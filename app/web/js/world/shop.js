@@ -7,6 +7,7 @@ import { crewAdd } from "../sims/crew.js";
 import { loungeSay } from "./lounge.js";
 import { today } from "./fun.js";
 import { resetPeople, shoeStyles } from "../svg/pixelpeople.js";
+import { sfx, soundOn, toast } from "../ui/feedback.js";
 
 /* shop: spend the household funds (§, earned by the missions, money.js) on decor and hats */
 export let shop = new SaveSlot("office-shop", { spent: 0, owned: [], off: [], hat: "", shoes: "", crown: false }).data;
@@ -57,7 +58,7 @@ export function shopAction(act, id) {
   const it = SHOP.find(i => i.id === id); if (!it) return;
   if (act === "buy") {
     if (shop.owned.includes(id) || !hub.spend(it.price, it.name)) return;
-    shop.owned.push(id); hub.sfx("achievement"); hub.toast("BOUTIQUE", `${it.name} acheté`, `−${hub.fmtSim(it.price)}`);
+    shop.owned.push(id); sfx("achievement"); toast("BOUTIQUE", `${it.name} acheté`, `−${hub.fmtSim(it.price)}`);
     if (it.hat) shop.hat = id.slice(4);
     if (it.shoes) { shop.shoes = id.slice(6); resetPeople(); }
     if (id === "crown") shop.crown = true;
@@ -91,7 +92,7 @@ export const STATIONS = [{ id: "jazz", name: "🎷 Jazz du bureau" }, { id: "syn
 export function pressJukebox(it) {
   if (jukebox.playing && jukebox.uid === it.uid) { if (++jukebox.station >= STATIONS.length) Object.assign(jukebox, { playing: false, station: 0 }); }
   else Object.assign(jukebox, { playing: true, uid: it.uid, type: it.type, station: 0 });
-  if (jukebox.playing && !hub.soundOn) hub.toast("JUKEBOX", "La musique tourne en silence", "Active le son (🔊 en bas à droite) pour l'entendre.");
+  if (jukebox.playing && !soundOn) toast("JUKEBOX", "La musique tourne en silence", "Active le son (🔊 en bas à droite) pour l'entendre.");
   return jukebox.playing ? STATIONS[jukebox.station].name : "";
 }
 export function toggleJukebox() { jukebox.playing = !jukebox.playing; jukebox.station = 0; }
@@ -105,8 +106,8 @@ function giveKudos(name) {
   kudos.counts[name] = (kudos.counts[name] || 0) + 1; kudos.total[name] = (kudos.total[name] || 0) + 1; SaveSlot.get("office-kudos").save(kudos);
   crewAdd(name, { moral: 5 }); loungeSay(name, "Merci pour le kudos ! ⭐"); hub.wantEvent(name, "kudos");
   const e = [...ents.values()].find(x => x.who === name && x.seated); if (e) { e.fxKind = "verify"; e.fxMsg = "⭐ Kudos !"; e.fxUntil = performance.now() + 2600; }
-  hub.sfx("commit");
-  const after = crushOfDay(); if (after && after !== before) hub.toast("COUP DE CŒUR DU JOUR", after, `${kudos.counts[after]} kudos aujourd'hui`);
+  sfx("commit");
+  const after = crushOfDay(); if (after && after !== before) toast("COUP DE CŒUR DU JOUR", after, `${kudos.counts[after]} kudos aujourd'hui`);
 }
 function crushOfDay() {
   if (kudos.day !== today()) return null;

@@ -5,12 +5,12 @@ import { hub } from "../hub.js";
 import { specialty } from "../core/core.js";
 import { SaveSlot } from "../save/slot.js";
 import { esc } from "../core/data.js";
-import { toast } from "../sims/progress.js";
 import { demoReport, durH, isoDay } from "../agents/report.js";
 import { clockNow, weekId } from "../sims/days.js";
 import { OsApp } from "./base.js";
 import { renderChiefOs } from "../ui/chiefos.js";
 import { CH, columns, legend, tile } from "../ui/charts.js";
+import { toast } from "../ui/feedback.js";
 
 let weekData = null;
 function weekDays() { const out = [], d = clockNow(), back = (d.getDay() + 6) % 7; for (let i = back; i >= 0; i--) out.push(isoDay(i)); return out; }

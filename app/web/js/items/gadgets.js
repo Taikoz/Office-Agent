@@ -13,9 +13,10 @@ import { say } from "../social/people.js";
 import { crewAdd } from "../sims/crew.js";
 import { addMoodlet } from "../sims/moods.js";
 import { spend } from "../sims/money.js";
-import { sfx, toast } from "../sims/progress.js";
 import { enqueue } from "../ui/actions.js";
 import { Colored, Computer } from "./furniture.js";
+import { sfx, toast } from "../ui/feedback.js";
+import { itemsIn } from "../world/catalog.js";
 
 const sty = (list, key = "c") => list.map(([id, name, sw, more]) => ({ id, name, sw, ...(more || { [key]: sw }) }));
 
@@ -65,7 +66,7 @@ new class extends Gadget {
     it.printUntil = now() + PRINT_MS; it.fig = FIGURINES[Math.floor(Math.random() * FIGURINES.length)]; say(CHIEF_NAME, "Allez, imprime-moi ça !"); sfx("commit");
   }, it => !((it.printUntil || 0) > now()), null]] });
 setInterval(() => {  // a print done: the figurine is out
-  for (const it of hub.itemsIn ? ["office", "lounge", "meeting", "terrace", "gym", "library"].flatMap(r => hub.itemsIn(r)).filter(i => i.type === "printer3d" && i.printUntil && i.printUntil <= now()) : []) {
+  for (const it of itemsIn ? ["office", "lounge", "meeting", "terrace", "gym", "library"].flatMap(r => itemsIn(r)).filter(i => i.type === "printer3d" && i.printUntil && i.printUntil <= now()) : []) {
     it.printUntil = 0; saveBuild();
     toast("IMPRIMANTE 3D 🖨️", "Impression terminée", `Tu as imprimé ${it.fig || "une figurine"}.`); sfx("achievement");
     addMoodlet(CHIEF_NAME, "print3d", "🖨️", `J'ai imprimé ${it.fig || "une figurine"}`, 4, 60);

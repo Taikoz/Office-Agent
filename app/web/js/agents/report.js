@@ -3,7 +3,7 @@
 import { hub } from "../hub.js";
 import { clip, specialty } from "../core/core.js";
 import { esc, mrLabel, ticketLink } from "../core/data.js";
-import { toast } from "../sims/progress.js";
+import { toast } from "../ui/feedback.js";
 
 const reportBox = document.getElementById("report"), reportDay = document.getElementById("report-day");
 let reportData = null;

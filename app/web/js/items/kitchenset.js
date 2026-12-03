@@ -10,12 +10,12 @@ import { say } from "../social/people.js";
 import { crewAdd } from "../sims/crew.js";
 import { addMoodlet } from "../sims/moods.js";
 import { spend } from "../sims/money.js";
-import { sfx, toast } from "../sims/progress.js";
 import { Appliance } from "./appliance.js";
 import { Item } from "./base.js";
 import { Fridge } from "./fridge.js";
 import { Gadget } from "./gadgets.js";
 import { Stove } from "./stove.js";
+import { sfx, toast } from "../ui/feedback.js";
 
 const now = () => Date.now();
 const all = st => { const { id: _i, name: _n, sw: _s, ...art } = st; return art; };

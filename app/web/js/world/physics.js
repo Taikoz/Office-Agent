@@ -15,16 +15,17 @@ import { P } from "../iso/engine.js";
 import { ART } from "../svg/base.js";
 import { footOf } from "./place.js";
 import { movingNear } from "./motion.js";
+import { focusMode } from "../ui/prefs.js";
+import { defOf, itemsIn, styleOf } from "./catalog.js";
 
 const FY = 70;
 // through the hub, not imported: this module is loaded by the rooms' drawing early, before the shop (world/build.js)
-const itemsIn = room => hub.itemsIn(room), defOf = type => hub.defOf(type);
 const lampLit = it => it.on === true || (it.on == null && night() > 0);  // items/lamp.js
 const brewingNow = () => [...ents.values()].some(e => e.pose === "coffee") || (chief.at === "coffee" && !chief.path.length && chief.coffeeUntil > 0);  // world/scene.js coffeeState
 const center = it => { const [x0, y0, x1, y1] = footOf(it); return [(x0 + x1) / 2, (y0 + y1) / 2]; };
 const rnd = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };  // a fixed random per index
 const wx = () => (typeof hub.weather === "function" ? hub.weather() : "clear");
-const night = () => (hub.focusMode ? 0 : hub.nightLevel?.() || 0);
+const night = () => (focusMode ? 0 : hub.nightLevel?.() || 0);
 function people(room) {
   const out = [];
   if (room === "office") { for (const e of ents.values()) if (!e.leaving && !e.queued) out.push({ x: e.x, y: e.y, seated: !!e.seated && !e.path?.length, busy: e.pose === "work" || e.pose === "type" || !!e.working }); if (chief.room === "office") out.push({ x: chief.x, y: chief.y, seated: chief.at === "pc" && !chief.path.length }); }
@@ -54,7 +55,7 @@ function pieceMotion(it, def, t) {
   return { dx: 0, dy: 0, ...m, lift: Math.sin(k * Math.PI) * 1.4 * (1 - k) };
 }
 function motionOf(it, def, t) {
-  if (hub.focusMode || it.on_) return null;
+  if (focusMode || it.on_) return null;
   const room = it.room;
   if (def.chair && def.cat === "chaises") {
     const dir = chairDir(it, room, t); if (!dir) return null;
@@ -79,7 +80,7 @@ function motionOf(it, def, t) {
 /* ---------- doors that open (world/scene.js, rooms/lounge.js, rooms/built.js) ---------- */
 const doors = new Map();  // `${room}:${fx}` → { k: how open (0..1), eased; at: when }
 export function doorOpen(room, fx) {
-  const key = `${room}:${fx}`, want = !hub.focusMode && movingNear(room, fx, FY + 4, 20) ? 1 : 0, d = doors.get(key) || { k: 0, at: 0 }, now = performance.now();
+  const key = `${room}:${fx}`, want = !focusMode && movingNear(room, fx, FY + 4, 20) ? 1 : 0, d = doors.get(key) || { k: 0, at: 0 }, now = performance.now();
   // eased by the time gone, not by the frame: the same swing at 30 or 120 frames a second, or when the walls are
   // redrawn less often (iso/engine.js); the steps of a 60 frames a second door
   const steps = d.at ? Math.min(30, (now - d.at) / 16.7) : 1, nk = want - (want - d.k) * (1 - (want ? 0.18 : 0.06)) ** steps;
@@ -112,7 +113,7 @@ function steam(x, y, z, t, n, thick, seed) {
 }
 const patches = new Map();  // room → the sun's patches on the floor this frame ([[x, y] × 4], power), from floorShade
 function topFx(room, t) {
-  if (hub.focusMode) return;
+  if (focusMode) return;
   ctx.save();
   const all = itemsIn(room), ppl = people(room);
   for (const it of all) {
@@ -147,7 +148,7 @@ const cloudPass = t => Math.max(0, Math.sin(t / 9000) * Math.sin(t / 3700 + 1));
 export function sunVeil(t) { const w = wx(); return ({ cloud: 0.6, rain: 0.3, storm: 0.15, snow: 0.45 }[w] ?? 1) * (w === "sun" ? 1 : 1 - 0.45 * cloudPass(t)); }
 function floorFx(room, t, g, R, list) {
   patches.set(room, { list: list || [] });
-  if (hub.focusMode) return;
+  if (focusMode) return;
   const n = night(), shiny = { carrelage: 1, beton: 0.8, damier: 0.9, parquet: 0.45, chevron: 0.45 }[hub.decor?.[room]?.floor] || 0;
   for (const it of itemsIn(room)) {
     const d = defOf(it.type), [cx, cy] = center(it);
@@ -164,7 +165,7 @@ function floorFx(room, t, g, R, list) {
     // a shiny floor: the lamp's glow mirrored under it
     if (shiny && n > 0 && d.light && lampLit(it)) {
       g.save(); g.globalCompositeOperation = "lighter";
-      const st = hub.styleOf(it), col = st.lc || d.lc || "#ffd678", [r, gg, b] = [1, 3, 5].map(j => parseInt(col.slice(j, j + 2), 16)), L = Math.min(22, (d.light || 20) * 0.5);
+      const st = styleOf(it), col = st.lc || d.lc || "#ffd678", [r, gg, b] = [1, 3, 5].map(j => parseInt(col.slice(j, j + 2), 16)), L = Math.min(22, (d.light || 20) * 0.5);
       const gr = g.createLinearGradient(cx, cy, cx + L, cy + L); gr.addColorStop(0, `rgba(${r},${gg},${b},${0.22 * shiny * n})`); gr.addColorStop(1, `rgba(${r},${gg},${b},0)`);
       g.fillStyle = gr; g.beginPath(); g.moveTo(cx - 2, cy + 1); g.lineTo(cx + 1, cy - 2); g.lineTo(cx + L + 2, cy + L - 1); g.lineTo(cx + L - 1, cy + L + 2); g.closePath(); g.fill(); g.restore();
     }
@@ -182,7 +183,7 @@ function floorFx(room, t, g, R, list) {
 
 /* ---------- on the walls: the windows' glass (iso/rooms.js lampsOver, back layer) ---------- */
 function wallFx(room, t) {
-  if (hub.focusMode) return;
+  if (focusMode) return;
   const w = wx(), rain = w === "rain" || w === "storm", n = night(), wins = itemsIn(room).filter(it => { const d = defOf(it.type); return d.cat === "fenetres" && d.kind === "wall"; });
   if (!wins.length || (!rain && n < 0.15)) return;
   for (const it of wins) {
@@ -209,7 +210,7 @@ function wallFx(room, t) {
 
 /* ---------- the terrace in the rain (rooms/built.js, 2D) ---------- */
 export function terraceRain(t, rings = true) {  // rings: false in isometric view (the deck is not where the 2D one is)
-  const w = wx(); if (hub.focusMode || (w !== "rain" && w !== "storm")) return;
+  const w = wx(); if (focusMode || (w !== "rain" && w !== "storm")) return;
   const many = w === "storm" ? 90 : 55, tall = Math.max(240, ctx.canvas.height / S);
   ctx.save(); ctx.strokeStyle = "rgba(200,220,255,.45)"; ctx.lineWidth = Math.max(1, 0.3 * S);
   for (let i = 0; i < many; i++) {  // streaks

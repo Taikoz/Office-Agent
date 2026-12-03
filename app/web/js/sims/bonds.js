@@ -6,12 +6,12 @@ import { hub, provide } from "../hub.js";
 import { TEAM } from "../core/core.js";
 import { SaveSlot } from "../save/slot.js";
 import { esc } from "../core/data.js";
-import { toast } from "./progress.js";
 import { rel, relAdd } from "../social/relations.js";
 import { addMoodlet } from "./moods.js";
 import { onMission } from "./days.js";
 import { con } from "../world/construct.js";
 import { bestSkillLevel, careerBook, gradeOf, isVacant } from "./careers.js";
+import { toast } from "../ui/feedback.js";
 
 const RIVAL = -40, BUDDY = 70, SPONSOR_DAYS = 14;
 let bondBook = new SaveSlot("office-bonds", { sponsors: {} }).data;

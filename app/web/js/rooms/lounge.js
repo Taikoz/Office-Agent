@@ -15,13 +15,14 @@ import { drawLounger, loungeFloorCanvas, loungers, setView } from "../world/loun
 import { nameTag } from "../world/shop.js";
 import { decor, doorSprite, drawWall, drawWindow, woodSprite } from "../world/decor.js";
 import { drawTournament } from "../games/base.js";
-import { toast } from "../sims/progress.js";
 import { PAN, SEATS, TABLE, drawKitchenFx, drawTableTop, socialItems } from "../social/kitchen.js";
 import { drawSocialOver } from "../social/people.js";
-import { buy, defOf, drawBuyOverlay, drawBuyOverlayIso, drawItem, drawRoomItems, hitItem, itemsIn, renderBuy, roomDepthItems, toggleBuy } from "../world/build.js";
+import { buy, drawBuyOverlay, drawBuyOverlayIso, drawItem, drawRoomItems, hitItem, renderBuy, roomDepthItems, toggleBuy } from "../world/build.js";
 import { drawPartyOver, emptyLoungeText } from "../sims/days.js";
 import { Room } from "./base.js";
 import { doorOpen, drawDoorOpen } from "../world/physics.js";
+import { toast } from "../ui/feedback.js";
+import { itemsIn } from "../world/catalog.js";
 
 class LoungeRoom extends Room {
   // the doors to the rooms built in construction mode (construct.js); not built yet: under work tape, a click opens the
@@ -130,7 +131,7 @@ class LoungeRoom extends Room {
     if (chiefIn) anchored(chief.lx, chief.ly, () => drawChiefLoungeOver(t));
     lampsOver("lounge");
     if (!here.length) text(emptyLoungeText(), W / 2, 24, "#d5eeff", 5, "center");
-    else if (!hub.itemsIn("lounge").length) text("Salle vide : achète un canapé, une machine à café, des jeux… (🛒 ACHAT)", W / 2, 24, "#d5eeff", 5, "center");
+    else if (!itemsIn("lounge").length) text("Salle vide : achète un canapé, une machine à café, des jeux… (🛒 ACHAT)", W / 2, 24, "#d5eeff", 5, "center");
     drawBuyOverlayIso("lounge", t, G);
     const R = roomSize("lounge"), D = R.h - 70;  // the garland along the walls
     drawPartyOver("lounge", t, u => { const L = D / (D + R.w); return u < L ? P(0, R.h - D * u / L, 42) : P(R.w * (u - L) / (1 - L), 70, 42); });

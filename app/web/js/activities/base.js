@@ -5,6 +5,7 @@
 
 import { hub, provide } from "../hub.js";
 import { chief } from "../core/core.js";
+import { defOf, itemsIn } from "../world/catalog.js";
 
 export const ACTS = [];
 export class Activity {
@@ -18,8 +19,8 @@ export class Activity {
   static get(id) { return ACTS.find(a => a.id === id); }
   // its spots: those of the objects bought for it in the break room (items/*.js act, world/place.js spotsOf)
   get spots() {
-    if (!hub.itemsIn) return [];
-    return hub.itemsIn("lounge").filter(it => hub.defOf(it.type).act === this.id).flatMap(it => hub.spotsOf(it).map(s => ({ ...s, back: !!s.face && s.face[1] < 0 })));
+    if (!itemsIn) return [];
+    return itemsIn("lounge").filter(it => defOf(it.type).act === this.id).flatMap(it => hub.spotsOf(it).map(s => ({ ...s, back: !!s.face && s.face[1] < 0 })));
   }
   // who is here now: the devs settled on a spot (not walking), and the chief
   devs() { return [...hub.loungers.values()].filter(l => l.spot?.act === this && !l.path.length); }

@@ -9,9 +9,9 @@ import { esc, ticketLink } from "../core/data.js";
 import { OsApp } from "./base.js";
 import { renderChiefOs } from "../ui/chiefos.js";
 import { ago2, glStatus, notConfigured } from "../ui/gitlab.js";
-import { toast } from "../sims/progress.js";
 import { SaveSlot } from "../save/slot.js";
 import { hub } from "../hub.js";
+import { toast } from "../ui/feedback.js";
 
 let dl = null, dlBusy = false;
 const view = new SaveSlot("office-deliveries", { tab: "tickets", mine: true, alertsOnly: false }).data;

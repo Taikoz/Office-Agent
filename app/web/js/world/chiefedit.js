@@ -9,9 +9,9 @@ import { personSvg } from "../svg/people.js";
 import { CHIEF_LOOK } from "./chief.js";
 import { shop } from "./shop.js";
 import { esc } from "../core/data.js";
-import { sfx, toast } from "../sims/progress.js";
 import { closePie } from "../ui/pie.js";
 import { TRAITS, TRAIT_IDS, traitsOf } from "../sims/moods.js";
+import { sfx, toast } from "../ui/feedback.js";
 
 const CHIEF_DEFAULT = { skin: "#f1c7a3", hair: "#d8d8d8", shirt: "#1c1c24", style: 4, glasses: "square", outfit: "tux", tie: "#d64545", pants: "#2f3550", shoes: "#17141c", beard: "", beardColor: "", head: "", eyes: "", mouth: "", hat: undefined };
 let chiefStyle = new SaveSlot("office-chieflook", { look: null, traits: [], phrase: "" }).data;

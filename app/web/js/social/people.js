@@ -6,9 +6,9 @@ import { CHIEF_NAME, chief, ctx, px, text, roomSize } from "../core/core.js";
 import { anchored } from "../iso/engine.js";
 import { chiefToLounge } from "../world/chief.js";
 import { LOUNGE_CORRIDOR, loungers, sendTo } from "../world/lounge.js";
-import { toast } from "../sims/progress.js";
 import { rel, relAdd, relLevel } from "./relations.js";
 import { PAN, cooking, drawFork, drawSteam, eaters, fire, socialFx, panAt } from "./kitchen.js";
+import { toast } from "../ui/feedback.js";
 
 /* ---------- people: where they are, what they say ---------- */
 export const lounger = n => n === CHIEF_NAME ? null : loungers.get(n);

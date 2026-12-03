@@ -1,11 +1,11 @@
 // ChiefOS → 🔔 Notifications: every toast and alert kept 30 days, filterable, and what happened since your last visit.
-// Wraps toast() and notify(): loaded after notify.js.
+// Listens to toast() (onToast) and wraps notify(): loaded after notify.js.
 
 import { hub } from "../hub.js";
 import { data } from "../core/core.js";
 import { SaveSlot } from "../save/slot.js";
 import { esc } from "../core/data.js";
-import { toast } from "../sims/progress.js";
+import { onToast } from "../ui/feedback.js";
 import { fmtSim, wallet } from "../sims/money.js";
 import { OsApp } from "./base.js";
 import { renderChiefOs } from "../ui/chiefos.js";
@@ -17,12 +17,10 @@ notifBook.list = notifBook.list.filter(n => Date.now() - n.t < 30 * 86400000);  
 const visitStart = Date.now(), prevVisit = notifBook.lastVisit || 0;
 setInterval(() => { notifBook.lastVisit = Date.now(); saveNotifs(); }, 60000);
 addEventListener("beforeunload", () => { notifBook.lastVisit = Date.now(); saveNotifs(); });
-const toastBefore = toast;
-hub.toast = function (kicker, title, body, cls) {  // every toast is kept in the notification centre
+onToast((kicker, title, body) => {  // every toast is kept in the notification centre
   notifBook.list.unshift({ t: Date.now(), k: String(kicker || ""), title: String(title || ""), body: String(body || "") });
   notifBook.list = notifBook.list.slice(0, 400); saveNotifs();
-  return toastBefore(kicker, title, body, cls);
-};
+});
 const notifyBefore = notify;
 hub.notify = function (title, body, ...rest) {
   notifBook.list.unshift({ t: Date.now(), k: "NOTIFICATION", title: String(title || ""), body: String(body || "") });

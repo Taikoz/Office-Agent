@@ -2,24 +2,22 @@
 
 import { hub, provide } from "../hub.js";
 import { W, booted, chief, ents, px } from "../core/core.js";
-import { Flag } from "../save/flag.js";
+import { focusMode, setFocusMode } from "./prefs.js";
 import { ART } from "../svg/base.js";
 import { view } from "../world/lounge.js";
-import { particles, toast } from "../sims/progress.js";
+import { particles } from "../sims/progress.js";
 import { openOverlay } from "../agents/insight.js";
+import { toast } from "./feedback.js";
 
 /* focus mode: only what the work says — no cat, weather, particles, coffee walks, stand-ups or chatter */
-export let focusMode = false;
-const focusFlag = new Flag("office-focus");
-focusMode = focusFlag.on;
+// the preference itself: ui/prefs.js
 function renderFocusBtn() {
   const b = document.getElementById("focusbtn");
   b.innerHTML = `🎯<span class="lbl"> FOCUS : ${focusMode ? "ON" : "OFF"}</span>`;
   b.classList.toggle("on", focusMode);
 }
 function toggleFocus() {
-  focusMode = !focusMode;
-  focusFlag.set(focusMode);
+  setFocusMode(!focusMode);
   renderFocusBtn();
   if (focusMode) { particles.length = 0; hub.cake = null; for (const e of ents.values()) if (e.standup && !e.leaving) hub.standupBack(e); hub.standup.on = false; }
   toast("FOCUS", focusMode ? "Activé" : "Désactivé", focusMode ? "Plus d'animations d'ambiance : seulement l'activité des agents." : "Le bureau reprend vie.");
@@ -96,4 +94,4 @@ export function drawSeasonOver(t) {
 }
 
 // used by modules loaded before this one, or written by another module (js/hub.js)
-provide({ get closeOverlays() { return closeOverlays; }, get drawSeason() { return drawSeason; }, get focusMode() { return focusMode; } });
+provide({ get closeOverlays() { return closeOverlays; }, get drawSeason() { return drawSeason; } });

@@ -9,6 +9,7 @@ import { loungeSay, view } from "../world/lounge.js";
 import { MiniGame, endMatch, match } from "./base.js";
 import { keysDown } from "./pingpong.js";
 import { gauss } from "./darts.js";
+import { sfx } from "../ui/feedback.js";
 
 /* the field and the rods in the real order: the chief (yellow) defends the left goal, the dev the right one.
    men = offsets of the men on the rod from the field centre, range = how far the rod slides */
@@ -99,7 +100,7 @@ function footBall(m, b, h, t) {
   if (b.x < x0 + r || b.x > x1 - r) {
     const left = b.x < x0 + r;
     if (Math.abs(b.y - cy) < goal - r) return footGoal(m, left ? "a" : "p", t);
-    b.x = left ? x0 + r : x1 - r; b.vx = (left ? 1 : -1) * Math.abs(b.vx) * 0.8; hub.sfx("wall");
+    b.x = left ? x0 + r : x1 - r; b.vx = (left ? 1 : -1) * Math.abs(b.vx) * 0.8; sfx("wall");
   }
   for (const rod of m.rods) {
     const kicking = t < rod.kick;
@@ -115,7 +116,7 @@ function footBall(m, b, h, t) {
       b.vy = Math.max(-0.22, Math.min(0.22, (b.y - my) * 0.014 + rod.v * 0.45));
       b.x = rod.x + out * (FOOT.manW + r + 0.2);
       if (kicking && front) { rod.kick = 0; m.shot = { t, side: rod.side }; }
-      hub.sfx("kick");
+      sfx("kick");
       return;
     }
   }
@@ -124,7 +125,7 @@ function footGoal(m, scorer, t) {
   if (scorer === "p") m.ps++; else m.as++;
   m.ball = null; m.serveAt = t + 1500; m.serveTo = scorer === "p" ? "a" : "p";
   m.flash = { t, text: scorer === "p" ? "BUUUT !" : `BUT DE ${m.name.toUpperCase()}` };
-  hub.sfx(scorer === "p" ? "pass" : "fail");
+  sfx(scorer === "p" ? "pass" : "fail");
   if (scorer === "a" && m.as < 5 && !m.net) loungeSay(m.name, ["Dans la lucarne !", "Gamelle !", "Trop facile 😎"][Math.floor(Math.random() * 3)]);
   if (m.ps >= 5 || m.as >= 5) m.over = t + 2600;
 }

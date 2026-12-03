@@ -9,6 +9,8 @@ import { hub } from "../hub.js";
 import { crewAdd, mate } from "../sims/crew.js";
 import { addMoodlet, hasTrait } from "../sims/moods.js";
 import { loungeSay, loungers } from "../world/lounge.js";
+import { focusMode } from "../ui/prefs.js";
+import { defOf, itemsIn } from "../world/catalog.js";
 
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const ROOMS = {
@@ -29,11 +31,11 @@ const wet = () => ["rain", "storm"].includes(typeof hub.weather === "function" ?
 // the free spots of a room: its objects with spots (def.visit), not taken
 function freeSpots(room) {
   const taken = new Set([...loungers.values()].filter(l => l.partyRoom === room && l.roomSpot).map(l => l.roomSpot.key));
-  return hub.itemsIn(room).flatMap(it => { const d = hub.defOf(it.type); if (d.visit !== room && d.act !== "read") return []; return hub.spotsOf(it).map(s => ({ ...s, pose: d.pose || (d.act === "read" ? { seated: true, book: true } : { seated: true }) })); })
+  return itemsIn(room).flatMap(it => { const d = defOf(it.type); if (d.visit !== room && d.act !== "read") return []; return hub.spotsOf(it).map(s => ({ ...s, pose: d.pose || (d.act === "read" ? { seated: true, book: true } : { seated: true }) })); })
     .filter(s => !taken.has(s.key));
 }
 function stepVisits(t) {
-  if (hub.focusMode) return;
+  if (focusMode) return;
   for (const [room, R] of Object.entries(ROOMS)) {
     if (!hub.con.rooms.includes(room)) continue;
     // who comes back

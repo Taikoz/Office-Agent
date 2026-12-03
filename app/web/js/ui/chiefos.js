@@ -7,12 +7,14 @@ import { chief } from "../core/core.js";
 import { SaveSlot } from "../save/slot.js";
 import { chiefGo, chiefToOffice } from "../world/chief.js";
 import { esc } from "../core/data.js";
-import { furni, saveBuild } from "../world/build.js";
+import { saveBuild } from "../world/build.js";
 import { clockNow } from "../sims/days.js";
 import { OsApp } from "../apps/base.js";
+import { focusMode } from "./prefs.js";
+import { defOf, furni } from "../world/catalog.js";
 
 // his desk: the classic one or the holographic command post (items/scifi.js), whichever is in the office
-const chiefDesk = () => furni.items.find(i => i.room === "office" && hub.defOf(i.type)?.chiefDesk) || furni.items.find(i => hub.defOf(i.type)?.chiefDesk);
+const chiefDesk = () => furni.items.find(i => i.room === "office" && defOf(i.type)?.chiefDesk) || furni.items.find(i => defOf(i.type)?.chiefDesk);
 // the look of ChiefOS: Ubuntu, HOLO (futuristic: neon glass, a hexagon dock) or GRIMOIRE (a spell book: leather, gold,
 // parchment pages, wax seals), CRYPTE (a haunted manor: black velvet, gothic arches, candle wax, blood red) GALION (a
 // pirate ship: deck wood, brass, rope, a treasure map) ZEN (a Japanese house: rice paper, ink, red seals) or TROPIC (a
@@ -22,7 +24,7 @@ export const OS_SKINS = [["ubuntu", "ChiefOS", "le bureau d'Agent Office : sobre
   ["zen", "Zen", "une maison japonaise : papier de riz, encre, sceaux rouges, bambou"],
   ["tropic", "Tropical", "un beach club : coucher de soleil, sable, turquoise, palmiers"]];
 let skinBook = new SaveSlot("office-osskin", { skin: "auto" }).data;
-export const osSkin = () => skinBook.skin === "auto" ? hub.defOf(chiefDesk()?.type)?.osSkin || "ubuntu" : skinBook.skin;
+export const osSkin = () => skinBook.skin === "auto" ? defOf(chiefDesk()?.type)?.osSkin || "ubuntu" : skinBook.skin;
 export function setOsSkin(skin) { skinBook.skin = skin; SaveSlot.get("office-osskin").save(skinBook); bootUntil = osSkin() !== "ubuntu" ? performance.now() + 1400 : 0; renderChiefOs(); }
 let bootUntil = 0;
 const BOOT = {
@@ -59,7 +61,7 @@ export function resetUsage() { usageBook.since = Date.now(); usageBook.apps = {}
 const curApp = () => OsApp.get(osApp) || OsApp.list()[0];
 export function openChiefOs(app) {
   if (app) setOsApp(app); else if (osBox.hidden) countOpen(osApp); osOverview = false;
-  if (osBox.hidden && osSkin() !== "ubuntu" && !hub.focusMode) { bootUntil = performance.now() + 1400; setTimeout(renderChiefOs, 1450); }  // the boot sequence
+  if (osBox.hidden && osSkin() !== "ubuntu" && !focusMode) { bootUntil = performance.now() + 1400; setTimeout(renderChiefOs, 1450); }  // the boot sequence
   osBox.hidden = false; document.body.classList.toggle("osmax", osBox.classList.contains("max")); renderChiefOs();
 }
 export function closeChiefOs() { osBox.hidden = true; document.body.classList.remove("osmax"); if (chief.at === "chiefos") chief.at = "free"; }

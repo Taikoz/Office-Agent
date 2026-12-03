@@ -7,7 +7,9 @@ import { LANE, chief, clip, ctx, current, cv, ents, fillScreen, fromDesk, px, te
 import { SaveSlot } from "../save/slot.js";
 import { ART } from "../svg/base.js";
 import { bubble } from "../world/scene.js";
-import { burst, game, sfx, toast } from "../sims/progress.js";
+import { burst, game } from "../sims/progress.js";
+import { sfx, toast } from "../ui/feedback.js";
+import { focusMode } from "../ui/prefs.js";
 
 /* usage: tokens processed over a sliding 5 h window and 7 days, all sessions; the subscription's exact cap is not known */
 const kTok = n => n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n);
@@ -68,7 +70,7 @@ export function drawAlarm(t) {
 export let cake = null;
 const CAKE = { x: 120, y: 100 }, CAKE_SPOTS = [{ x: 104, y: 103 }, { x: 136, y: 103 }, { x: 110, y: 92 }, { x: 130, y: 92 }, { x: 96, y: 96 }, { x: 144, y: 96 }];
 export function startCake(label, lv) {
-  if (hub.focusMode) return;
+  if (focusMode) return;
   const t = performance.now();
   cake = { until: t + 20000, label, lv };
   burst(CAKE.x, CAKE.y - 6, ["#fbaa08", "#ff6b6b", "#51cf66", "#5aa9ff"], 30, 1.6);
@@ -85,7 +87,7 @@ export function stepCake(t) {
   for (const e of ents.values()) if (e.pose === "cake" || (e.standup && !hub.standup.on)) hub.standupBack(e);
 }
 export function drawCake(t) {
-  if (!cake || hub.focusMode) return;
+  if (!cake || focusMode) return;
   const { x, y } = CAKE, flame = Math.floor(t / 150) % 2;
   ART.cake.draw(x - 10, y - 9, { flame });
   if (Math.floor(t / 3000) % 2) bubble(x, y - 14, `🎂 ${cake.label} niv. ${cake.lv}`, "#f4c2d7");

@@ -6,6 +6,8 @@ import { hub, provide } from "../hub.js";
 import { ents, px, text } from "../core/core.js";
 import { SaveSlot } from "../save/slot.js";
 import { crewAdd } from "../sims/crew.js";
+import { sfx, toast } from "../ui/feedback.js";
+import { focusMode } from "../ui/prefs.js";
 
 let incidentLog = new SaveSlot("office-events", { solved: 0 }).data;
 export class Incident {
@@ -26,15 +28,15 @@ export class Incident {
   static reward(title, body) {
     incidentLog.solved++; SaveSlot.get("office-events").save(incidentLog);
     for (const e of ents.values()) if (e.who && !e.leaving && !e.queued) crewAdd(e.who, { moral: 3 });
-    hub.toast("RÉGLÉ ✓", title, `${body} (${incidentLog.solved} problème(s) réglé(s) au total)`); hub.sfx("verify");
+    toast("RÉGLÉ ✓", title, `${body} (${incidentLog.solved} problème(s) réglé(s) au total)`); sfx("verify");
   }
   /* ---------- all of them ---------- */
   static step(t) {
-    if (hub.focusMode || t <= Incident.next) return;
+    if (focusMode || t <= Incident.next) return;
     const all = [...Incident.all.values()];
     if (all.filter(i => i.on).length < 2) {
       const pool = all.filter(i => !i.on).flatMap(i => Array(i.weight()).fill(i));
-      if (pool.length) { pool[Math.floor(Math.random() * pool.length)].start(t); hub.sfx("fail"); }
+      if (pool.length) { pool[Math.floor(Math.random() * pool.length)].start(t); sfx("fail"); }
     }
     Incident.next = t + 180000 + Math.random() * 180000;
   }

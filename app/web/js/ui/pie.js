@@ -14,6 +14,7 @@ import { cookLevel, rel, relLevel } from "../social/relations.js";
 import { HELPER, HELP_ACT, RECIPES, cooking, dish, extinguish, fire, fridgeLine, goEat, recipeLock, shopFor, shopItems, startCooking } from "../social/kitchen.js";
 import { besideOf, bond, chiefDo, chiefTo, here, say } from "../social/people.js";
 import { INTERACTIONS, startConvo, workerAction, workerPieItems } from "../social/interactions.js";
+import { itemByUid } from "../world/catalog.js";
 
 /* ---------- the pie menu (Sims style): a ring of actions around the clicked person or object ---------- */
 const pie = document.createElement("div");
@@ -92,7 +93,7 @@ addEventListener("keydown", ev => { if (ev.key === "Escape" && !pie.hidden) { ev
 // the pie closes when its room is left, its dev is called away or its object is sold — not otherwise
 setInterval(() => {
   if (!pieCtx) return;
-  if (view !== pieCtx.view || (pieCtx.kind === "mate" && !here(pieCtx.target)) || (pieCtx.kind === "item" && !hub.itemByUid(pieCtx.target))) closePie();
+  if (view !== pieCtx.view || (pieCtx.kind === "mate" && !here(pieCtx.target)) || (pieCtx.kind === "item" && !itemByUid(pieCtx.target))) closePie();
 }, 500);
 
 export function pieAction(kind, target, id) {

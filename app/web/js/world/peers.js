@@ -8,12 +8,13 @@ import { hub, provide } from "../hub.js";
 import { CHIEF_NAME, ROOM, badge, chief } from "../core/core.js";
 import { CHIEF_LOOK } from "./chief.js";
 import { chiefHat } from "./chiefedit.js";
-import { toast } from "../sims/progress.js";
 import { bubble, drawPerson, headroom, stepOf } from "./scene.js";
 import { decor } from "./decor.js";
 import { setView, view } from "./lounge.js";
 import { OFFICE_SPOTS } from "./place.js";
 import { applyAct, crewSnapshot } from "./share.js";
+import { sfx, toast } from "../ui/feedback.js";
+import { itemsIn } from "./catalog.js";
 
 export const net = { mode: "", addr: "", code: "", sid: "", pid: "", peers: [], chat: [], since: 0, error: "", status: null, said: new Map(), quiet: false, visit: null,
   convs: new Map(), open: "", ringing: null, presence: "dispo", emote: null };  // convs: "all" or a chief's pid → { msgs, unread } — in memory only, never saved
@@ -142,7 +143,7 @@ function received(m, t) {
     if (net.quiet || mineMsg) return;
     if (net.open !== (m.to ? other : "all")) { c.unread++; hub.phoneBanner?.({ icon: "💬", app: "thread", thread: m.to ? other : "all", title: m.to ? m.name : `${m.name} · Tout le monde`, body: m.text }); }
     if (!m.to) net.said.set(m.name, { text: m.text, until: t + 5000 });
-    hub.sfx?.("commit");
+    sfx("commit");
     return;
   }
   // a call: someone invites us to their office; and the answers to ours
@@ -171,7 +172,7 @@ export async function answerCall(yes) {
 const KEEP = ["uid", "type", "room", "x", "y", "rot", "style", "side", "on_", "on", "closed", "off"];
 function myLayout() {
   const rooms = ["office", "lounge", ...(hub.con?.rooms || [])];
-  const items = rooms.flatMap(r => (hub.itemsIn?.(r) || []).map(it => Object.fromEntries(KEEP.filter(k => it[k] !== undefined).map(k => [k, it[k]]))));
+  const items = rooms.flatMap(r => (itemsIn(r) || []).map(it => Object.fromEntries(KEEP.filter(k => it[k] !== undefined).map(k => [k, it[k]]))));
   return { name: CHIEF_NAME, rooms, sizes: Object.fromEntries(rooms.map(r => [r, [ROOM[r]?.w, ROOM[r]?.h]])), decor: Object.fromEntries(rooms.map(r => [r, decor[r]])), items };
 }
 async function publishLayout() {

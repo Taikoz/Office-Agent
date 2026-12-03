@@ -5,11 +5,11 @@
 import { hub } from "../hub.js";
 import { clip } from "../core/core.js";
 import { esc } from "../core/data.js";
-import { toast } from "../sims/progress.js";
 import { OsApp } from "./base.js";
 import { osApp, osBox, renderChiefOs, setOsApp } from "../ui/chiefos.js";
 import { mdLite } from "./gitlab.js";
 import { AGENT_TOOLS, bp, fitBp, newBp, nid, persistBp } from "./blueprint.js";
+import { toast } from "../ui/feedback.js";
 
 const se = { files: null, err: "", sel: null, doc: null, dirty: false, q: "", kind: "", preview: false, msg: "", dup: false, armed: 0 };
 const seHdr = () => ({ "X-Office-Token": TOKEN });

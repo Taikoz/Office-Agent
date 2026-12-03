@@ -8,6 +8,7 @@ import { mate } from "../sims/crew.js";
 import { CHIEF_LOOK } from "../world/chief.js";
 import { view } from "../world/lounge.js";
 import { MiniGame, endMatch, match } from "./base.js";
+import { sfx } from "../ui/feedback.js";
 
 export const keysDown = new Set();
 addEventListener("keydown", ev => { if (view === "game" && ["ArrowUp", "ArrowDown", "w", "s", "z"].includes(ev.key)) { keysDown.add(ev.key); ev.preventDefault(); } });
@@ -35,13 +36,13 @@ class Pingpong extends MiniGame {
     if (b.y < 42 || b.y > 190) { b.vy = -b.vy; b.y = Math.max(42, Math.min(190, b.y)); }
     const paddle = (px0, py0, side) => {
       if (Math.abs(b.x - px0) < 3 && Math.abs(b.y - py0) < 13 && Math.sign(b.vx) === side) {
-        b.vx = -b.vx * 1.06; b.vy += (b.y - py0) * 0.006; b.x = px0 - side * 3; hub.sfx("pong");
+        b.vx = -b.vx * 1.06; b.vy += (b.y - py0) * 0.006; b.x = px0 - side * 3; sfx("pong");
       }
     };
     paddle(40, m.py, -1); paddle(360, m.ay, 1);
     if (b.x < 20 || b.x > 380) {
       if (b.x < 20) m.as++; else m.ps++;
-      hub.sfx(b.x < 20 ? "fail" : "pass"); m.ball = null; m.serveAt = t + 1100;
+      sfx(b.x < 20 ? "fail" : "pass"); m.ball = null; m.serveAt = t + 1100;
       if (m.ps >= 5 || m.as >= 5) m.over = t + 2600;
     }
   }

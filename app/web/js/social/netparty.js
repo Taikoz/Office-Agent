@@ -8,7 +8,7 @@ import { badge, px, roomSize } from "../core/core.js";
 import { bubble, drawPerson, headroom, stepOf } from "../world/scene.js";
 import { call, net, startVisit, visitRoom } from "../world/peers.js";
 import { LD, loungeSay, loungers, pick } from "../world/lounge.js";
-import { toast } from "../sims/progress.js";
+import { toast } from "../ui/feedback.js";
 
 const MINUTES = 15;
 export const party = { mine: false, until: 0, guests: new Map(), joined: "", joinedName: "", folks: new Map(), chatAt: 0 };

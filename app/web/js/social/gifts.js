@@ -8,10 +8,10 @@ import { ents } from "../core/core.js";
 import { SaveSlot } from "../save/slot.js";
 import { crewAdd } from "../sims/crew.js";
 import { spend } from "../sims/money.js";
-import { sfx, toast } from "../sims/progress.js";
 import { call, net, sendChat } from "../world/peers.js";
 import { giftPlace } from "../world/build.js";
 import { loungeSay, loungers, pick } from "../world/lounge.js";
+import { sfx, toast } from "../ui/feedback.js";
 
 export const GIFTS = {
   coffee: { icon: "☕", label: "Tournée de cafés", price: 20, fx: { cafe: 30 }, thanks: "Merci pour les cafés ☕ !" },

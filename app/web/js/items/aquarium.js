@@ -3,8 +3,8 @@
 import { CHIEF_NAME, px } from "../core/core.js";
 import { ART } from "../svg/base.js";
 import { crewAdd } from "../sims/crew.js";
-import { sfx } from "../sims/progress.js";
 import { Item } from "./base.js";
+import { sfx } from "../ui/feedback.js";
 
 const fishFoods = new Map();  // uid → the food falling in the water
 class Aquarium extends Item {

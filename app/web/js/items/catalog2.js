@@ -6,10 +6,10 @@ import { SvgArt, shade } from "../svg/base.js";
 import { drawSky } from "../svg/sky.js";
 import { S, ctx } from "../core/core.js";
 import { hub } from "../hub.js";
-import { sfx } from "../sims/progress.js";
 import { Item } from "./base.js";
 import { Colored } from "./furniture.js";
 import { Lamp } from "./lamp.js";
+import { sfx } from "../ui/feedback.js";
 import "../svg/isolights.js";  // the lights' drawings
 
 const all = st => { const { id: _i, name: _n, sw: _s, ...art } = st; return art; };

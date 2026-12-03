@@ -4,11 +4,11 @@ import { hub, provide } from "../hub.js";
 import { chief } from "../core/core.js";
 import { mate } from "../sims/crew.js";
 import { loungeSay, loungers, pick } from "../world/lounge.js";
-import { focusMode } from "../ui/ux.js";
 import { cookLevel, rel } from "./relations.js";
 import { RECIPES, VISIT_ACT, convos, cooking, dish, eaters, fire, freeSeat, goEat, hasIngredients, nextAuto, nextVisit, socialFx, startCooking, steam, stepCooking, stepEaters, stepFire } from "./kitchen.js";
 import { besideOf, here, idleMate, say, sendMate } from "./people.js";
 import { autoVerb, startConvo, stepConvos } from "./interactions.js";
+import { focusMode } from "../ui/prefs.js";
 
 /* ---------- autonomy: hungry devs eat or cook, lonely devs visit a friend ---------- */
 function stepAutonomy(t) {

@@ -4,6 +4,7 @@
 import { hub } from "../hub.js";
 import { H, S, W, ctx, px } from "../core/core.js";
 import { ART, R, StaticArt, SvgArt, shade } from "./base.js";
+import { focusMode } from "../ui/prefs.js";
 
 // style: velours (default), lin (straight linen panels), store (roller blind), aucun (bare window); color: the fabric (decor.js)
 class WindowArt extends SvgArt {
@@ -139,7 +140,7 @@ ART.terracemoon = new TerraceMoonArt();
 // the terrace's sky (rooms/built.js), as wide as the scene: the hour, then the weather of today's tests like the windows
 // (drawSky): a grey sky, more and darker clouds, no sun nor stars under the rain, lightning in a storm, snowflakes
 export function drawTerraceSky(t) {
-  const { h, phase } = skyPhase(), w = typeof hub.weather === "function" ? hub.weather() : "clear", grey = SKY_GREY[w], still = hub.focusMode, tt = still ? 0 : t;
+  const { h, phase } = skyPhase(), w = typeof hub.weather === "function" ? hub.weather() : "clear", grey = SKY_GREY[w], still = focusMode, tt = still ? 0 : t;
   const stops = grey ? (phase === "night" ? ["#141a33", "#1d2545", "#2a3354"] : grey) : SKY[phase];
   px(0, 0, W, 72, stops[2]);
   ART.terracesky.draw(0, 0, { stops });
@@ -158,7 +159,7 @@ export function drawTerraceSky(t) {
 }
 // over the whole terrace: a grey veil under a heavy sky, the snowflakes of a snowy day
 export function terraceWeatherVeil(t) {
-  const w = typeof hub.weather === "function" ? hub.weather() : "clear", still = hub.focusMode;
+  const w = typeof hub.weather === "function" ? hub.weather() : "clear", still = focusMode;
   if (w === "rain" || w === "storm") fillVeil(w === "storm" ? "rgba(20, 26, 48, .22)" : "rgba(60, 72, 96, .14)");
   if (w === "snow") for (let i = 0; i < 50; i++) px((i * 37.3 + (still ? 0 : t / (70 + i % 5 * 10))) % W, (i * 23.7 + (still ? 0 : t / 45)) % H, 1, 1, "#ffffff");
 }
@@ -169,7 +170,7 @@ function fillVeil(c) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillS
    adds clouds, rain and lightning. Drawn clipped to the glass (46 × 28 at x0, y0). */
 export function drawSky(x0, y0, t) {
   const W0 = 46, H0 = 28, { h, phase } = skyPhase(), w = typeof hub.weather === "function" ? hub.weather() : "clear";
-  const grey = SKY_GREY[w], still = hub.focusMode, tt = still ? 0 : t;
+  const grey = SKY_GREY[w], still = focusMode, tt = still ? 0 : t;
   ctx.save(); ctx.beginPath(); ctx.rect(Math.round(x0 * S), Math.round(y0 * S), Math.round(W0 * S), Math.round(H0 * S)); ctx.clip();
   const stops = grey ? (phase === "night" ? ["#141a33", "#1d2545", "#2a3354"] : grey) : SKY[phase];
   ART.sky.draw(x0, y0, { stops });

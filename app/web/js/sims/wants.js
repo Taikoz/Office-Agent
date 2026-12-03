@@ -9,12 +9,12 @@ import { crewAdd } from "./crew.js";
 import { ACTS } from "../activities/base.js";
 import { loungers } from "../world/lounge.js";
 import { esc } from "../core/data.js";
-import { sfx, toast } from "./progress.js";
 import { cashFx, earn, fmtSim, saveWallet, wallet } from "./money.js";
 import { rel } from "../social/relations.js";
 import { RECIPES } from "../social/kitchen.js";
 import { posOf } from "../social/people.js";
 import { addMoodlet, hasTrait } from "./moods.js";
+import { sfx, toast } from "../ui/feedback.js";
 
 const WANT_LIFE = 45 * 60000;
 export let wantBook = new SaveSlot("office-wants", { points: 0, done: 0 }).data;

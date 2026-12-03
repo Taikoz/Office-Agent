@@ -12,10 +12,12 @@ import { crewAdd, mate, moodLine } from "../sims/crew.js";
 import { SKILLS, skillLevel, skillXp } from "../sims/skills.js";
 import { chairNear, deskItemOf, surfaceOf } from "./place.js";
 import { loungeSay, loungerPose, loungers } from "./lounge.js";
-import { toast } from "../sims/progress.js";
 import { Room } from "../rooms/base.js";
 import { lookTraits } from "../svg/figures.js";
 import { devHold } from "./scene.js";
+import { toast } from "../ui/feedback.js";
+import { focusMode } from "../ui/prefs.js";
+import { defOf, itemByUid } from "./catalog.js";
 
 const said = new Map();  // name → { text, until }: what a dev answered a visitor
 const ROOM_WHAT = { gym: "à la salle de sport", library: "à la bibliothèque", meeting: "en réunion", terrace: "sur la terrasse" };
@@ -79,7 +81,7 @@ function lounger(l, t) {
 // the pets of the office (world/cat.js, world/pets.js): where they are, walking, sitting or asleep (on a desk: its top)
 function pets(t) {
   const out = [], base = { look: {}, tag: "", c: "#c98b4f", mood: 80, kudos: 0, sk: [], st: "rest", what: "" };
-  if (!hub.focusMode) {
+  if (!focusMode) {
     const desk = cat.mode === "sleep" && cat.desk && deskItemOf(cat.desk), top = desk && surfaceOf(desk);
     out.push({ ...base, n: CAT_NAME, pet: "cat", room: "office", x: cat.x, y: cat.y, pm: cat.mode === "sleep" ? "sleep" : cat.mode === "walk" || cat.mode === "chase" ? "walk" : "sit",
       fx: top ? top.x + top.w * 0.25 : cat.x, fy: top ? top.y + top.h / 2 : cat.y, pose: { z: top ? top.z : 0, dir: [cat.dir || 1, 0] }, b: t < cat.sayUntil ? cat.say : "" });
@@ -120,7 +122,7 @@ export function applyAct(m, t = performance.now()) {
   last.set(m.from, t);
   const [verb, a, b] = String(m.text).split(":"), from = String(m.name || "un visiteur").slice(0, 24);
   if (verb === "use") {
-    const it = hub.itemByUid?.(a), def = it && hub.defOf(it.type);
+    const it = itemByUid(a), def = it && defOf(it.type);
     if (!it || !SAFE.includes(b) || !def.pie(it).some(x => x[0] === b)) return;
     def.perform(it, b);
     toast("🌐 VISITE", `${from} ${b === "music" ? "touche à la musique" : b === "blind" ? (it.closed ? "ferme le store" : "ouvre le store") : "joue avec la lumière"}`, def.name || "");

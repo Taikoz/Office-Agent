@@ -7,6 +7,7 @@ import { hub } from "../hub.js";
 import { OsApp } from "./base.js";
 import { osApp, renderChiefOs } from "../ui/chiefos.js";
 import { conv, net, sendChat, unread } from "../world/peers.js";
+import { toast } from "../ui/feedback.js";
 
 let draft = "", sel = "all";
 const time = t => new Date(t * 1000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
@@ -38,7 +39,7 @@ class MessagesApp extends OsApp {
   badge() { return net.sid ? unread() : 0; }
   click(b) {
     if (b.dataset.conv) { sel = b.dataset.conv; draft = ""; renderChiefOs(); scrollDown(); return true; }
-    const send = text => { if (!text.trim()) return; sendChat(text, sel === "all" ? "" : sel).catch(err => hub.toast?.("MESSAGES", "Pas envoyé", err.message)); draft = ""; setTimeout(() => { renderChiefOs(); scrollDown(); document.getElementById("msg-in")?.focus(); }, 350); };
+    const send = text => { if (!text.trim()) return; sendChat(text, sel === "all" ? "" : sel).catch(err => toast("MESSAGES", "Pas envoyé", err.message)); draft = ""; setTimeout(() => { renderChiefOs(); scrollDown(); document.getElementById("msg-in")?.focus(); }, 350); };
     if (b.dataset.send !== undefined) { send(document.getElementById("msg-in").value); return true; }
     if (b.dataset.emote) { send(b.dataset.emote); return true; }
     return false;

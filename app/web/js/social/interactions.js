@@ -9,12 +9,12 @@ import { chiefGo, chiefToOffice } from "../world/chief.js";
 import { pick } from "../world/lounge.js";
 import { isStuck } from "../core/data.js";
 import { openPanel } from "../ui/panel.js";
-import { toast } from "../sims/progress.js";
 import { openPc } from "../agents/pc.js";
 import { relaunch } from "../agents/ticket.js";
 import { rel, relAdd } from "./relations.js";
 import { VISIT_ACT, convos, cooking, eaters } from "./kitchen.js";
 import { bond, gesture, here, lounger, say } from "./people.js";
+import { toast } from "../ui/feedback.js";
 
 /* ---------- interactions: the pie menu's verbs ---------- */
 // need: friendship needed (else refused), ok: success chance, d: [success, failure] friendship change

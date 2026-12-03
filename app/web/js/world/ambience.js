@@ -17,7 +17,8 @@ import { ents } from "../core/core.js";
 import { SaveSlot } from "../save/slot.js";
 import { skyPhase } from "../svg/sky.js";
 import { STATIONS, jukebox } from "./shop.js";
-import { setSound } from "../sims/progress.js";
+import { audioContext, setSound, sfx, soundOn } from "../ui/feedback.js";
+import { focusMode } from "../ui/prefs.js";
 
 const mixSlot = new SaveSlot("office-mix", { music: 0.45, amb: 0.7, voice: 0.7, sfx: 0.8 });
 export const mix = hub.mix = mixSlot.data;
@@ -40,7 +41,7 @@ function noise(ctx, kind) {
   return buf;
 }
 function build() {
-  const ctx = hub.audio = hub.audio || new AudioContext();
+  const ctx = audioContext();
   const gain = v => { const n = ctx.createGain(); n.gain.value = v; return n; };
   const filt = (type, f, q = 0.7) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; return n; };
   const lfo = (rate, depth, param) => { const o = ctx.createOscillator(), d = gain(depth); o.frequency.value = rate; o.connect(d).connect(param); o.start(); };
@@ -56,7 +57,7 @@ function build() {
     murmur: loop("pink", filt("bandpass", 480, 1.3), murmur) });
 }
 export function unlock() {
-  if (!hub.soundOn) return;
+  if (!soundOn) return;
   try { if (!A) build(); if (A.ctx.state === "suspended") A.ctx.resume(); } catch (_) { /* no audio here */ }
 }
 addEventListener("pointerdown", unlock, true); addEventListener("keydown", unlock, true);
@@ -179,7 +180,7 @@ const STYLES = {
 };
 const songNow = () => jukebox.playing ? SONGS[STATIONS[jukebox.station]?.id] || SONGS.jazz
   : document.body.classList.contains("buy-on") ? SONGS.buy : ["night", "dusk"].includes(skyPhase().phase) ? SONGS.night : SONGS.day;
-const musicOn = () => jukebox.playing || (mix.music > 0 && !hub.focusMode);  // a jukebox switched on plays even in focus mode
+const musicOn = () => jukebox.playing || (mix.music > 0 && !focusMode);  // a jukebox switched on plays even in focus mode
 function music(s, t) {
   if (!musicOn()) { A.song = null; return; }
   const song = songNow();
@@ -199,11 +200,11 @@ export const duck = sec => { if (A) A.duckUntil = Math.max(A.duckUntil || 0, A.c
 export const onTick = [];  // world/sounds.js: (scene, time) each 100 ms while the sound plays
 setInterval(() => {
   if (!A || A.ctx.state !== "running") return;
-  const live = hub.soundOn && !document.hidden, t = A.ctx.currentTime;
+  const live = soundOn && !document.hidden, t = A.ctx.currentTime;
   level(A.master, live ? 1 : 0, 0.3);
   if (!live) { A.song = null; return; }
   const sp = jukebox.playing && hub.spatial ? hub.spatial(jukebox.type) : { gain: 1, pan: 0 };
-  level(A.amb, mix.amb * (hub.focusMode ? 0.5 : 1), 0.3); level(A.vox, mix.voice ?? 0.7, 0.3);
+  level(A.amb, mix.amb * (focusMode ? 0.5 : 1), 0.3); level(A.vox, mix.voice ?? 0.7, 0.3);
   level(A.mus, musicOn() ? Math.max(mix.music, jukebox.playing ? 0.3 : 0) * sp.gain * ((A.duckUntil || 0) > t ? 0.55 : 1) : 0, (A.duckUntil || 0) > t ? 0.15 : 0.8);
   if (A.pan && A.pan._v !== sp.pan) { A.pan._v = sp.pan; A.pan.pan.setTargetAtTime(sp.pan, t, 0.5); }
   let s; try { s = scene(); } catch (_) { return; }  // a frame without the world ready
@@ -218,31 +219,31 @@ panel.id = "mix"; panel.hidden = true; panel.setAttribute("aria-label", "Son");
 document.body.append(btn, panel);
 const SLIDERS = [["music", "🎵", "Musique"], ["amb", "🏢", "Ambiance"], ["voice", "🗣️", "Voix"], ["sfx", "🔔", "Effets"]];
 function nowPlaying() {
-  if (!hub.soundOn) return "Son coupé.";
+  if (!soundOn) return "Son coupé.";
   if (!A || A.ctx.state !== "running") return "Clique n'importe où pour lancer le son.";
   const s = scene(), bits = [ROOM_FR[s.room]];
   if (s.typing) bits.push(`${s.typing} clavier${s.typing > 1 ? "s" : ""}`);
   if (WEATHER_FR[s.w]) bits.push(WEATHER_FR[s.w]);
   bits.push(s.phase === "night" ? "grillons" : ["day", "dawn"].includes(s.phase) && ["clear", "sun", "cloud"].includes(s.w) ? "oiseaux" : "");
-  const m = jukebox.playing ? `📻 ${songNow().name}` : hub.focusMode ? "🎯 Focus : pas de musique" : mix.music > 0 ? `${songNow().name}${s.tense ? " · tendu" : ""}` : "Musique coupée";
+  const m = jukebox.playing ? `📻 ${songNow().name}` : focusMode ? "🎯 Focus : pas de musique" : mix.music > 0 ? `${songNow().name}${s.tense ? " · tendu" : ""}` : "Musique coupée";
   return `${m}<br>🏢 ${bits.filter(Boolean).join(" · ")}`;
 }
 function render() {
-  btn.innerHTML = hub.soundOn ? "🔊" : "🔇"; btn.classList.toggle("off", !hub.soundOn);
+  btn.innerHTML = soundOn ? "🔊" : "🔇"; btn.classList.toggle("off", !soundOn);
   if (panel.hidden) return;
-  panel.innerHTML = `<div class="mixhead"><b>SON</b><button class="sw${hub.soundOn ? " on" : ""}" data-sw role="switch" aria-checked="${hub.soundOn}" aria-label="Son"><i></i></button></div>
-    ${SLIDERS.map(([k, ic, label]) => `<label class="mixrow"><span>${ic} ${label}</span><input type="range" min="0" max="100" step="5" value="${Math.round((mix[k] ?? 0.7) * 100)}" data-mix="${k}"${hub.soundOn ? "" : " disabled"}><output>${Math.round((mix[k] ?? 0.7) * 100)}</output></label>`).join("")}
+  panel.innerHTML = `<div class="mixhead"><b>SON</b><button class="sw${soundOn ? " on" : ""}" data-sw role="switch" aria-checked="${soundOn}" aria-label="Son"><i></i></button></div>
+    ${SLIDERS.map(([k, ic, label]) => `<label class="mixrow"><span>${ic} ${label}</span><input type="range" min="0" max="100" step="5" value="${Math.round((mix[k] ?? 0.7) * 100)}" data-mix="${k}"${soundOn ? "" : " disabled"}><output>${Math.round((mix[k] ?? 0.7) * 100)}</output></label>`).join("")}
     <p class="mixnow">${nowPlaying()}</p>`;
 }
 function toggle(open = panel.hidden) { panel.hidden = !open; btn.classList.toggle("on", open); btn.setAttribute("aria-expanded", String(open)); render(); }
 btn.onclick = ev => { ev.stopPropagation(); toggle(); };
-panel.addEventListener("click", ev => { if (ev.target.closest("[data-sw]")) { setSound(!hub.soundOn); unlock(); } });
+panel.addEventListener("click", ev => { if (ev.target.closest("[data-sw]")) { setSound(!soundOn); unlock(); } });
 panel.addEventListener("input", ev => {
   const k = ev.target.dataset.mix; if (!k) return;
   mix[k] = ev.target.value / 100; mixSlot.save(mix); ev.target.nextElementSibling.textContent = ev.target.value;
   if (k === "sfx" && A) level(A.fx, mix.sfx, 0.05);
 });
-panel.addEventListener("change", ev => { if (ev.target.dataset.mix === "sfx") hub.sfx("commit"); });  // hear the new level
+panel.addEventListener("change", ev => { if (ev.target.dataset.mix === "sfx") sfx("commit"); });  // hear the new level
 panel.addEventListener("keydown", ev => { ev.stopPropagation(); if (ev.key === "Escape") toggle(false); });
 document.addEventListener("pointerdown", ev => { if (!panel.hidden && !panel.contains(ev.target) && ev.target !== btn) toggle(false); });
 hub.onSound = () => render();

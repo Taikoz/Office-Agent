@@ -7,6 +7,7 @@
 
 import { hub, provide } from "../hub.js";
 import { COFFEE, DESKS, TEAM, chief, ents, roomSize } from "../core/core.js";
+import { defOf, itemByUid, itemsIn } from "./catalog.js";
 
 export const ROTS = ["face à gauche", "face à droite", "de dos (gauche)", "de dos (droite)"];
 export const footDims = (def, rot = 0) => rot % 2 ? [def.d, def.w] : [def.w, def.d];
@@ -26,16 +27,16 @@ export function unrotRect(def, rot, [x, y, w, d]) {
 }
 export const rotDir = (rot, [fx, fy]) => [[fx, fy], [fy, fx], [-fx, -fy], [-fy, -fx]][rot || 0];
 // the footprint of a placed object: [x0, y0, x1, y1] (floor and surface objects, rugs)
-export function footOf(it, def = hub.defOf(it.type)) { const [fw, fd] = footDims(def, it.rot); return [it.x, it.y, it.x + fw, it.y + fd]; }
+export function footOf(it, def = defOf(it.type)) { const [fw, fd] = footDims(def, it.rot); return [it.x, it.y, it.x + fw, it.y + fd]; }
 // its parts (an art each, on a part of the footprint; a sofa: its seat, its back), in the room
-export function partsOf(it, def = hub.defOf(it.type)) {
+export function partsOf(it, def = defOf(it.type)) {
   return (def.parts || [{ art: def.art, rect: [0, 0, def.w, def.d] }]).map(p => {
     const [x, y, w, d] = rotRect(def, it.rot, p.rect);
     return { ...p, x: it.x + x, y: it.y + y, w, d };
   });
 }
 // the spots of an object (where someone sits or stands to use it), in the room, with the way they look
-export function spotsOf(it, def = hub.defOf(it.type)) {
+export function spotsOf(it, def = defOf(it.type)) {
   if (def.kind === "wall") {  // in front of it on the floor (a dartboard)
     if (!def.wallSpot) return [];
     const c = it.x + def.w / 2, R = roomSize(it.room), d = def.wallSpot;
@@ -48,7 +49,7 @@ export function spotsOf(it, def = hub.defOf(it.type)) {
   });
 }
 // the surface on its top where small objects go (a desk, a table, a counter): its rect in the room and its height
-export function surfaceOf(it, def = hub.defOf(it.type)) {
+export function surfaceOf(it, def = defOf(it.type)) {
   if (!def.surface) return null;
   const [x, y, w, d] = rotRect(def, it.rot, def.surface.rect || [0, 0, def.w, def.d]);
   return { x: it.x + x, y: it.y + y, w, d, z: def.surface.z };
@@ -65,14 +66,14 @@ export function usersOf(it) {
 // face: where the dev looks while working, uid: the desk (none: on the floor with a laptop)
 const FLOOR_SEATS = i => ({ x: 36 + (i % 6) * 22, y: 252 + Math.floor(i / 6) * 18 });
 export function syncDesks() {
-  const desks = hub.itemsIn("office").filter(it => hub.defOf(it.type).workstation);
+  const desks = itemsIn("office").filter(it => defOf(it.type).workstation);
   const taken = new Set();
   for (const it of desks) if (Number.isInteger(it.slot) && it.slot < TEAM.length && !taken.has(it.slot)) taken.add(it.slot); else it.slot = null;
   for (const it of desks) if (it.slot === null) { const i = TEAM.findIndex((_, k) => !taken.has(k)); if (i >= 0) { it.slot = i; taken.add(i); } }
   // the seat of each desk; a chair near it (bought, placed in front of it) is taken: the dev sits on it, the chair
   // turned toward the desk (the closest pairs first, a chair for one desk)
-  const seatOf = it => { const def = hub.defOf(it.type), [sx, sy] = rotPt(def, it.rot, ...def.seat); return { x: it.x + sx, y: it.y + sy }; };
-  const chairs = hub.itemsIn("office").filter(o => hub.defOf(o.type).chair && !o.on_), pairs = [];
+  const seatOf = it => { const def = defOf(it.type), [sx, sy] = rotPt(def, it.rot, ...def.seat); return { x: it.x + sx, y: it.y + sy }; };
+  const chairs = itemsIn("office").filter(o => defOf(o.type).chair && !o.on_), pairs = [];
   for (const it of desks) { const s = seatOf(it); for (const c of chairs) { const p = chairSeat(c), dd = Math.hypot(p.x - s.x, p.y - s.y); if (dd < 18) pairs.push({ it, c, dd }); } }
   const chairOf = new Map(), usedC = new Set();
   for (const p of pairs.sort((a, b) => a.dd - b.dd)) if (!chairOf.has(p.it.uid) && !usedC.has(p.c.uid)) { chairOf.set(p.it.uid, p.c); usedC.add(p.c.uid); }
@@ -97,23 +98,23 @@ function chairSeat(c) {
 }
 // a chair turned to face a way (rot), around its middle
 function faceChair(c, rot) {
-  const def = hub.defOf(c.type); if ((def.rots || 4) < 4 || (c.rot || 0) === rot) return;
+  const def = defOf(c.type); if ((def.rots || 4) < 4 || (c.rot || 0) === rot) return;
   const [x0, y0, x1, y1] = footOf(c, def), [w, d] = footDims(def, rot);
   c.rot = rot; c.x = Math.round((x0 + x1 - w) / 2); c.y = Math.round((y0 + y1 - d) / 2);
 }
 // the desk of a station, and what stands on it
-export const deskItemOf = d => d?.uid ? hub.itemByUid(d.uid) : null;
-export const onTopOf = it => hub.itemsIn(it.room).filter(o => o.on_ === it.uid);
-export const chairNear = (room, x, y) => hub.itemsIn(room).find(o => hub.defOf(o.type).chair && (() => { const [x0, y0, x1, y1] = footOf(o); return x >= x0 - 2 && x <= x1 + 2 && y >= y0 - 2 && y <= y1 + 2; })());
+export const deskItemOf = d => d?.uid ? itemByUid(d.uid) : null;
+export const onTopOf = it => itemsIn(it.room).filter(o => o.on_ === it.uid);
+export const chairNear = (room, x, y) => itemsIn(room).find(o => defOf(o.type).chair && (() => { const [x0, y0, x1, y1] = footOf(o); return x >= x0 - 2 && x <= x1 + 2 && y >= y0 - 2 && y <= y1 + 2; })());
 
 /* ---------- the office's fixed points from the objects: the coffee machine, the podium, the console ---------- */
 export const OFFICE_SPOTS = { podium: null, console: null };
 export function syncOffice() {
-  const first = type => hub.itemsIn("office").find(it => hub.defOf(it.type).role === type);
+  const first = type => itemsIn("office").find(it => defOf(it.type).role === type);
   const front = (it, k) => { const s = spotsOf(it)[k || 0]; return s ? { x: Math.round(s.x), y: Math.round(s.y) } : null; };
   // the best coffee machine of the office (items/*.js coffee: its tier, what a cup gives)
-  const coffee = hub.itemsIn("office").filter(it => hub.defOf(it.type).role === "coffee").sort((a, b) => (hub.defOf(b.type).coffee?.tier || 0) - (hub.defOf(a.type).coffee?.tier || 0))[0];
-  Object.assign(COFFEE, coffee ? { ...front(coffee), ok: true, uid: coffee.uid, cup: hub.defOf(coffee.type).coffee || null } : { x: 465, y: 80, ok: false, uid: null, cup: null });
+  const coffee = itemsIn("office").filter(it => defOf(it.type).role === "coffee").sort((a, b) => (defOf(b.type).coffee?.tier || 0) - (defOf(a.type).coffee?.tier || 0))[0];
+  Object.assign(COFFEE, coffee ? { ...front(coffee), ok: true, uid: coffee.uid, cup: defOf(coffee.type).coffee || null } : { x: 465, y: 80, ok: false, uid: null, cup: null });
   const podium = first("podium"), console = first("console");
   OFFICE_SPOTS.podium = podium ? front(podium) : null;
   OFFICE_SPOTS.console = console ? front(console) : null;

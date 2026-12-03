@@ -8,10 +8,10 @@
 
 import { clip } from "../core/core.js";
 import { ago, esc, ticketLink } from "../core/data.js";
-import { toast } from "../sims/progress.js";
 import { launchWith } from "../ui/gitlab.js";
 import { renderChiefOs } from "../ui/chiefos.js";
 import { OsApp } from "./base.js";
+import { toast } from "../ui/feedback.js";
 
 const TABS = [["process", "✅ Process"], ["tickets", "🎫 Tickets"], ["agents", "🤖 Agents"], ["failures", "💥 Échecs"], ["context", "🧠 Contexte"],
   ["models", "⚖️ Modèles"], ["permissions", "🔐 Permissions"], ["mmx", "🗄️ MMX"]];

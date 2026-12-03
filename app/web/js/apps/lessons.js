@@ -8,9 +8,9 @@
 
 import { TEAM, clip, devOfType, ents, roleOf, specialty } from "../core/core.js";
 import { esc } from "../core/data.js";
-import { toast } from "../sims/progress.js";
 import { OsApp } from "./base.js";
 import { renderChiefOs } from "../ui/chiefos.js";
+import { toast } from "../ui/feedback.js";
 
 const post = body => fetch("/api/lessons", { method: "POST", headers: { "Content-Type": "application/json", "X-Office-Token": TOKEN }, body: JSON.stringify(body) }).then(r => r.json());
 const KIND = { error: ["😖", "Erreur"], faq: ["❓", "Question"], review: ["🔍", "Revue"], ci: ["🚦", "CI"], correction: ["✋", "Correction"] };

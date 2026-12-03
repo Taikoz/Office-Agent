@@ -12,11 +12,12 @@ import { say } from "../social/people.js";
 import { crewAdd } from "../sims/crew.js";
 import { addMoodlet } from "../sims/moods.js";
 import { earn, spend } from "../sims/money.js";
-import { sfx, toast } from "../sims/progress.js";
 import { Activity } from "../activities/base.js";
 import { Colored } from "./furniture.js";
 import { Gadget } from "./gadgets.js";
 import { NEON, Neon, both, neonArt, tpath, ttext } from "./walldeco.js";
+import { sfx, toast } from "../ui/feedback.js";
+import { itemsIn } from "../world/catalog.js";
 
 const sty = (list, key = "c") => list.map(([id, name, sw, more]) => ({ id, name, sw, ...(more || { [key]: sw }) }));
 const pick = list => list[Math.floor(Math.random() * list.length)];
@@ -27,7 +28,7 @@ const COCKTAILS = ["un Mojito 🌿", "un Spritz 🍊", "une Piña colada 🍍", 
 const SPIRITS = ["un petit rhum ambré 🥃", "un whisky tourbé 🥃", "un fond de cognac 🥃", "une liqueur de poire 🍐", "un mezcal fumé 🌵"];
 
 // the items of the same room
-const roomItems = (it, types) => hub.itemsIn(it.room).filter(i => [].concat(types).includes(i.type));
+const roomItems = (it, types) => itemsIn(it.room).filter(i => [].concat(types).includes(i.type));
 // a drink sold: counted on the cash register of the room, if there is one (the till of the day)
 export function sold(it, n = 1) {
   const day = new Date().toDateString();

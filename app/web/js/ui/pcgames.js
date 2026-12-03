@@ -5,7 +5,7 @@
 import { hub, provide } from "../hub.js";
 import { CHIEF_NAME, chief } from "../core/core.js";
 import { crewAdd } from "../sims/crew.js";
-import { sfx, toast } from "../sims/progress.js";
+import { sfx, toast } from "./feedback.js";
 
 const W = 160, H = 100;
 const rnd = (a, b) => a + Math.random() * (b - a);

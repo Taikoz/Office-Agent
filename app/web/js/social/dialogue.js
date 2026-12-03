@@ -12,6 +12,7 @@ import { clockNow } from "../sims/days.js";
 import { weather } from "../agents/events2.js";
 import { jukebox } from "../world/shop.js";
 import { TOPICS } from "./dialogue-lines.js";
+import { defOf, itemsIn } from "../world/catalog.js";
 
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const chance = p => Math.random() < p;
@@ -79,13 +80,13 @@ export const MORE_INTERACTIONS = {
 const HOLIDAY = d => { const m = d.getMonth() + 1, j = d.getDate(); return (m === 10 && j >= 20) || (m === 11 && j <= 1) ? "halloween" : m === 12 || (m === 1 && j <= 6) ? "noel" : null; };
 const BEST = ["sofachester", "sofabaroque", "sofacloud", "stovepro", "fridgeus", "armlounge", "armbergere", "pinball", "vrstation", "kisland", "chairegg", "jukebox", "karaoke"];
 function contextOf(a, b, extra) {
-  const d = clockNow(), ma = mate(a.name), lounge = hub.itemsIn?.("lounge") || [];
+  const d = clockNow(), ma = mate(a.name), lounge = itemsIn("lounge") || [];
   const best = BEST.map(t => lounge.find(i => i.type === t)).find(Boolean);
   const traits = ["gourmand", "fetard", "solitaire", "perfectionniste", "cafeinomane", "bavard", "zen", "sportif", "levetot", "ambitieux"].filter(t => hasTrait(a.name, t));
   return {
     a: a.name, b: b?.name || "", ma, h: d.getHours(), dow: d.getDay(), season: hub.seasonNow?.() || "", weather: weather(), holiday: HOLIDAY(d),
     act: a.spot?.act?.id || "", actLines: [...(a.spot?.act?.lines || []), ...(ACT_MORE[a.spot?.act?.id] || [])], rel: b ? hub.rel(a.name, b.name) : 0, traits, trait: traits.length ? pick(traits) : null,
-    best: best && hub.defOf(best.type).name.toLowerCase(), music: !!jukebox.playing, hackathon: !!hub.Happening?.get("hackathon")?.on, welcome: hub.Happening?.get("welcome")?.on ? hub.Happening.get("welcome").names : null, dog: hub.petBook?.dog ? hub.DOG_NAME : null, ...extra,
+    best: best && defOf(best.type).name.toLowerCase(), music: !!jukebox.playing, hackathon: !!hub.Happening?.get("hackathon")?.on, welcome: hub.Happening?.get("welcome")?.on ? hub.Happening.get("welcome").names : null, dog: hub.petBook?.dog ? hub.DOG_NAME : null, ...extra,
   };
 }
 function fill(s, c, others) {

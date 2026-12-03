@@ -14,10 +14,12 @@ import { officeRoute } from "./chief.js";
 import { pick, view } from "./lounge.js";
 import { cat, catPath, petCat } from "./cat.js";
 import { esc } from "../core/data.js";
-import { burst, sfx, toast } from "../sims/progress.js";
+import { burst } from "../sims/progress.js";
 import { fmtSim, spend, wallet } from "../sims/money.js";
-import { BUY_CATS, dustAt, furni, renderBuy, saveBuild } from "./build.js";
+import { BUY_CATS, dustAt, renderBuy, saveBuild } from "./build.js";
 import { addMoodlet } from "../sims/moods.js";
+import { sfx, toast } from "../ui/feedback.js";
+import { furni } from "./catalog.js";
 
 export let petBook = new SaveSlot("office-pets", { cat: { faim: 80, love: 70 }, dog: null, at: Date.now() }).data;
 const savePets = () => { petBook.at = Date.now(); SaveSlot.get("office-pets").save(petBook); };

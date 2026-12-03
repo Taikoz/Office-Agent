@@ -12,7 +12,6 @@ import { say } from "../social/people.js";
 import { crewAdd } from "../sims/crew.js";
 import { addMoodlet } from "../sims/moods.js";
 import { spend } from "../sims/money.js";
-import { sfx, toast } from "../sims/progress.js";
 import { shade } from "../svg/base.js";
 import { GAME_OF } from "../ui/pcgames.js";
 import { Item } from "./base.js";
@@ -24,13 +23,16 @@ import { FrameArt, Win } from "./catalog2.js";
 import { NEON, Neon, neonArt, tpath } from "./walldeco.js";
 import { StyledDesk } from "./desk.js";
 import { ChiefDesk } from "./chiefdesk.js";
+import { sfx, toast } from "../ui/feedback.js";
+import { focusMode } from "../ui/prefs.js";
+import { itemsIn, styleOf } from "../world/catalog.js";
 
 const THEME = "scifi";
 const sty = (list, key = "c") => list.map(([id, name, sw, more]) => ({ id, name, sw, ...(more || { [key]: sw }) }));
 const pick = list => list[Math.floor(Math.random() * list.length)];
 const now = () => Date.now();
 const anim = (t, ms) => Math.floor(t / ms);
-const still = () => !!hub.focusMode;
+const still = () => !!focusMode;
 const sci = def => ({ theme: THEME, room: "any", ...def });
 const HULL = sty([["acier", "Acier", "#9aa6b4"], ["blanc", "Blanc station", "#dfe4ea"], ["sombre", "Titane sombre", "#4a5562"], ["cuivre", "Cuivre oxydé", "#7a8a7a"]]);
 const others = room => hub.peopleIn(room).filter(n => n !== CHIEF_NAME);
@@ -55,7 +57,7 @@ class SlidingDoor extends Hull {
 }
 new SlidingDoor(sci({ type: "hulldoor", cat: "cloisons", shelf: "murs", w: 24, d: 4, rots: 4, styles: HULL, name: "Porte coulissante", price: 750, art: "isohulldoor", walkable: true,
   desc: "Une porte automatique à deux battants, bordée de rayures de sécurité : elle s'ouvre toute seule quand quelqu'un approche. Pchhht." }));
-class Pulse extends Lamp { isoState(it, t) { return { c: hub.styleOf(it).c, frame: still() ? 0 : anim(t, 180) % 4 }; } }
+class Pulse extends Lamp { isoState(it, t) { return { c: styleOf(it).c, frame: still() ? 0 : anim(t, 180) % 4 }; } }
 new Pulse(sci({ type: "techpillar", cat: "cloisons", shelf: "murs", name: "Pilier énergétique", price: 520, w: 8, d: 8, rots: 1, art: "isotechpillar", light: 36,
   desc: "Pour finir une cloison ou tourner un angle : un pilier de plaques, des câbles, un cœur d'énergie qui pulse. Clic : l'allumer, l'éteindre.", styles: HULL }));
 
@@ -107,7 +109,7 @@ new Seat(sci({ type: "capsulechair", cat: "fauteuils", act: "read", name: "Faute
 
 /* ---------- tables, desks ---------- */
 new class extends Gadget {
-  isoState(it, t) { return { c: hub.styleOf(it).c, frame: still() ? 0 : anim(t, 160) % 12, on: true }; }
+  isoState(it, t) { return { c: styleOf(it).c, frame: still() ? 0 : anim(t, 160) % 12, on: true }; }
 }(sci({ type: "holotable", cat: "tables", name: "Table holographique", price: 2200, w: 24, d: 24, rots: 1, art: "isoholotable",
   desc: "Une table hexagonale ; au-dessus, un globe holographique qui tourne. Clic : projeter l'état des agents.",
   styles: sty([["anthracite", "Anthracite", "#2a3340"], ["blanc", "Blanc", "#c9d2dc"]]),
@@ -140,7 +142,7 @@ pc("pcglass", "Écran transparent", 1600, 18, 7, "isopcglass", [{ x: 1.3, y: 3, 
 
 /* ---------- gadgets ---------- */
 new class extends Gadget {
-  isoState(it, t) { return { c: hub.styleOf(it).c, frame: still() ? 0 : anim(t, 300) % 36, still: still() }; }
+  isoState(it, t) { return { c: styleOf(it).c, frame: still() ? 0 : anim(t, 300) % 36, still: still() }; }
 }(sci({ type: "robot", cat: "deco", name: "Robot assistant", price: 1500, w: 8, d: 8, rots: 1, art: "isorobot",
   desc: "Un petit droïde à dôme qui flotte sur sa boule : il fait le point sur les vrais agents, ou danse. Bip.",
   styles: sty([["blanc", "Blanc", "#e6e8ee"], ["or", "Doré", "#d4a640"], ["rouge", "Rouge", "#c0303a"]]),
@@ -150,7 +152,7 @@ new class extends Gadget {
     toast("ROBOT 🤖", "Rapport", msg); say(CHIEF_NAME, "Merci, R-0FF1CE. 🤖", 2500); sfx("commit");
   }], ["dance", "💃", "Faire danser le robot", () => { say(CHIEF_NAME, "Vas-y, montre-leur ! 🤖🕺", 3000); crewAdd(CHIEF_NAME, { ennui: -8, moral: 2 }); for (const n of hub.peopleIn(hub.curRoom?.() || "office").slice(0, 2)) say(n, "Hahaha, il danse ! 😂", 2500); sfx("achievement"); }]] }));
 // teleporters: the chief steps on one and appears on another, in another room (the view follows him)
-const pads = () => ["office", "lounge", "meeting", "terrace", "gym", "library"].flatMap(r => hub.itemsIn(r)).filter(i => i.type === "teleporter");
+const pads = () => ["office", "lounge", "meeting", "terrace", "gym", "library"].flatMap(r => itemsIn(r)).filter(i => i.type === "teleporter");
 function beam(it) {
   const dest = pads().find(p => p.uid !== it.uid && p.room !== it.room) || pads().find(p => p.uid !== it.uid);
   if (!dest) return say(CHIEF_NAME, "Il faut un second téléporteur, dans une autre pièce. ✨", 3500);
@@ -164,13 +166,13 @@ function beam(it) {
   }, 900);
 }
 new class extends Gadget {
-  isoState(it, t) { return { c: hub.styleOf(it).c, on: now() < (it.beamUntil || 0), frame: anim(t, 120) % 20 }; }
+  isoState(it, t) { return { c: styleOf(it).c, on: now() < (it.beamUntil || 0), frame: anim(t, 120) % 20 }; }
 }(sci({ type: "teleporter", cat: "deco", name: "Téléporteur", price: 2600, w: 16, d: 16, rots: 1, art: "isoteleporter", walkable: true,
   desc: "Un plateau cerclé de lumière. Achètes-en deux, dans deux pièces : clic sur l'un, et le chef réapparaît sur l'autre.",
   styles: sty([["anthracite", "Anthracite", "#2a3340"], ["blanc", "Blanc", "#c9d2dc"]]),
   actions: [["beam", "✨", "Se téléporter", beam]] }));
 new class extends Gadget {
-  isoState(it, t) { return { c: hub.styleOf(it).c, frame: anim(t, 600) % 2, on: true }; }
+  isoState(it, t) { return { c: styleOf(it).c, frame: anim(t, 600) % 2, on: true }; }
 }(sci({ type: "cryopod", cat: "deco", name: "Caisson cryogénique", price: 2400, w: 14, d: 12, rots: 4, art: "isocryopod",
   desc: "Une capsule debout, vitre givrée, lumière bleue. Clic : une sieste cryogénique, le meilleur des repos.",
   styles: sty([["blanc", "Blanc", "#e6e8ee"], ["acier", "Acier", "#9aa6b4"]]),
@@ -187,7 +189,7 @@ new class extends Gadget {
     say(CHIEF_NAME, "Puissance maximale ! ⚡", 3000); if (people.length) setTimeout(() => say(pick(people), "Je sens mes neurones vibrer ⚡", 2500), 900); sfx("achievement");
   }]] }));
 new class extends Gadget {
-  isoState(it, t) { return { c: hub.styleOf(it).c, frame: still() ? 0 : anim(t, 140) % 8, still: still() }; }
+  isoState(it, t) { return { c: styleOf(it).c, frame: still() ? 0 : anim(t, 140) % 8, still: still() }; }
 }(sci({ type: "drone", cat: "deco", name: "Drone de livraison", price: 1300, w: 12, d: 12, rots: 1, art: "isodrone", walkable: true,
   desc: "Quatre rotors, un colis sous le ventre, il plane au-dessus de son plot. Clic : un café ou une part de pizza, livré en 30 secondes.",
   styles: sty([["blanc", "Blanc", "#e6e8ee"], ["noir", "Noir", "#2a3340"], ["jaune", "Jaune", "#e8c23a"]]),

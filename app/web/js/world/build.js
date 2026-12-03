@@ -17,18 +17,17 @@ import { SHOP, itemOn, jukebox, shop, shopAction, toggleJukebox } from "./shop.j
 import { DECOR_TYPES, THEME_DOORS, THEME_FLOORS, THEME_WALLS, applyDecor, decor, decorSaved, decorSwatch, doorColors, drawTileAnim, floorColors, rugCanvas, tileCanvas, tryDecor, untryDecor, wallColors } from "./decor.js";
 import { esc } from "../core/data.js";
 import { canvasPoint } from "../ui/panel.js";
-import { sfx, toast } from "../sims/progress.js";
 import { earn, fmtSim, saveWallet, spend, wallet } from "../sims/money.js";
 import { cookLevel } from "../social/relations.js";
 import { HELPER, PAN, RECIPES, SEATS, STOVE, TABLE, recipeLock, shopItems } from "../social/kitchen.js";
 import { say } from "../social/people.js";
 import { closePie } from "../ui/pie.js";
-import { CATALOG } from "../items/base.js";
+import { BUILD_KEY, CATALOG, defOf, furni, itemByUid, itemsIn, styleOf } from "./catalog.js";
+export { defOf, furni, itemsIn };  // still imported from here by older modules
 import { footDims, footOf, rotRect, spotsOf, surfaceOf, syncDesks, syncOffice, unrotRect } from "./place.js";
+import { sfx, toast } from "../ui/feedback.js";
 
-const BUILD_KEY = "office-build", SELL_RATE = 0.75, MAX_ITEMS = 200, GRID = 4;
-// 2: a new game: the rooms bare, everything to buy (and 25 000 § in the wallet, sims/money.js)
-export let furni = new SaveSlot(BUILD_KEY, { items: [], seq: 0 }, { version: 2, migrations: { 2: () => ({ items: [], seq: 0 }) } }).data;
+const SELL_RATE = 0.75, MAX_ITEMS = 200, GRID = 4;
 export const saveBuild = () => { SaveSlot.get(BUILD_KEY).save(furni); syncAll(); };
 
 /* ---------- the catalog: categories (the objects are in js/items/) ---------- */
@@ -51,16 +50,7 @@ const SHELVES = [["ambiance", "🎨", "Ambiance de la pièce"], ["murs", "🧱",
 const shelfOf = d => d.shelf || ({ fenetres: "fenetres", tapis: "tapis", lumiere: "lumiere", chaises: "chaises", fauteuils: "chaises", canapes: "chaises", tables: "tables", bureau: "bureaux", electronique: "ordinateurs" }[d.cat]) || "deco";
 const themeOf = c => c?.startsWith("theme:") && c !== "theme:all" ? c.slice(6) : null;
 const catCount = c => c === "theme:all" ? 0 : PAINT[c] ? DECOR_TYPES[PAINT[c].key].length : themeOf(c) ? CATALOG.filter(d => d.theme === themeOf(c)).length + SHOP.filter(i => i.theme === themeOf(c)).length + [THEME_FLOORS, THEME_WALLS, THEME_DOORS].reduce((n, l) => n + l.filter(f => f[2] === themeOf(c)).length, 0) : CATALOG.filter(d => d.cat === c).length;
-// by type, looked up hundreds of times a frame: an index, rebuilt when the catalog grows (items/*.js register as they load)
-const defIndex = new Map();
-let defIndexed = -1;
-export const defOf = type => {
-  if (defIndexed !== CATALOG.length) { defIndexed = CATALOG.length; defIndex.clear(); for (let i = CATALOG.length - 1; i >= 0; i--) defIndex.set(CATALOG[i].type, CATALOG[i]); }  // backwards: the first of a type wins, like find()
-  return defIndex.get(type);
-};
-const styleOf = it => { const d = defOf(it.type); return d.styles.find(s => s.id === it.style) || d.styles[0]; };
-export const itemsIn = room => (furni.items || []).filter(it => it.room === room && defOf(it.type));
-const itemByUid = uid => (furni.items || []).find(it => it.uid === +uid);
+// the catalog and the placed objects (defOf, styleOf, itemsIn, itemByUid): world/catalog.js
 export const hasDesk = slot => !!DESKS[slot] && !DESKS[slot].floor;
 export const devHasDesk = name => TEAM.includes(name) && hasDesk(TEAM.indexOf(name));
 // its rect: on its wall (2D strip), or its footprint on the floor

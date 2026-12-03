@@ -3,6 +3,7 @@
 import { hub, provide } from "../hub.js";
 import { CAT_NAME, CHIEF_NAME, DESKS, TEAM, ents, hash, specialty, typeColor } from "../core/core.js";
 import { SaveSlot } from "../save/slot.js";
+import { focusMode } from "../ui/prefs.js";
 
 /* ---------- crew: fatigue, boredom, morale, coffee ---------- */
 // per-person gauges (0-100), driven by what the agent behind each person really does; kept in this browser only
@@ -54,7 +55,7 @@ export function moodWord(m) {
 }
 // now and then, a seated dev says how they feel
 export function moodLine(e, t) {
-  if (hub.focusMode) return null;
+  if (focusMode) return null;
   if (e.who && !hub.devHasDesk(e.who) && (t / 1000 + hash(e.who) % 12) % 12 < 4) return ["😠 même pas de bureau…", "un carton, sérieux ?", "😤 rendez-moi mon bureau"][Math.floor(t / 12000) % 3];  // desk sold
   if (!e.who || (t / 1000 + hash(e.who) % 25) % 25 > 3) return "";
   const m = mate(e.who), st = e.agent.status;

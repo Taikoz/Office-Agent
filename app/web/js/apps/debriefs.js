@@ -9,11 +9,11 @@ import { clip, curSession, fetchAgent, specialty } from "../core/core.js";
 import { SaveSlot } from "../save/slot.js";
 import { crew } from "../sims/crew.js";
 import { esc, isStuck, money, ticketLink } from "../core/data.js";
-import { toast } from "../sims/progress.js";
 import { payKey } from "../sims/money.js";
 import { OsApp } from "./base.js";
 import { openChiefOs, renderChiefOs } from "../ui/chiefos.js";
 import { CH, bars, tile } from "../ui/charts.js";
+import { toast } from "../ui/feedback.js";
 
 let debriefBook = new SaveSlot("office-debriefs", { list: [] }).data;
 let failBook = new SaveSlot("office-failures", { list: [] }).data;

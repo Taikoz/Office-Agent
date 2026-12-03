@@ -7,7 +7,7 @@ import { TEAM, ents } from "../core/core.js";
 import { SaveSlot } from "../save/slot.js";
 import { crew, crewAdd, mate } from "./crew.js";
 import { esc } from "../core/data.js";
-import { sfx, toast } from "./progress.js";
+import { sfx, toast } from "../ui/feedback.js";
 
 export const SKILLS = [
   ["dev", "💻", "Développement"], ["tests", "🧪", "Tests"], ["secu", "🛡️", "Sécurité"],

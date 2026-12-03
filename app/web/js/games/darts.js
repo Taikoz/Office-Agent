@@ -7,6 +7,7 @@ import { drawPerson } from "../world/scene.js";
 import { mate } from "../sims/crew.js";
 import { loungeSay } from "../world/lounge.js";
 import { MiniGame, endMatch, match } from "./base.js";
+import { sfx } from "../ui/feedback.js";
 
 /* darts in the break room: 501 / 301 (double or single out), Cricket, Tour de l'horloge — against a dev, 3 darts a turn */
 const DART_NUMS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
@@ -123,11 +124,11 @@ function dartsLeader(m) {
 function dartsEnd(who, t) {
   const m = match;
   m.ps = who === "p" ? 1 : 0; m.as = 1 - m.ps; m.over = t + 3200;
-  m.msg = `${who === "p" ? CHIEF_NAME : m.name} gagne !`; hub.sfx(who === "p" ? "pass" : "fail");
+  m.msg = `${who === "p" ? CHIEF_NAME : m.name} gagne !`; sfx(who === "p" ? "pass" : "fail");
 }
 function dartsThrow(x, y, t) {
   const m = match, who = m.turn, s = dartScore(x, y);
-  m.darts.push({ x, y, s, who }); hub.sfx(s.v ? "dart" : "fail");
+  m.darts.push({ x, y, s, who }); sfx(s.v ? "dart" : "fail");
   const res = dartsApply(m, who, s), x01 = m.mode === "501" || m.mode === "301";
   m.msg = `${who === "p" ? CHIEF_NAME : m.name} : ${s.label}${res === "bust" ? " · BUST !" : ""}`;
   if (res !== "bust") m.why = "";

@@ -7,12 +7,12 @@ import { TEAM } from "../core/core.js";
 import { SaveSlot } from "../save/slot.js";
 import { mate } from "./crew.js";
 import { LD, LOUNGE_CORRIDOR, loungers } from "../world/lounge.js";
-import { sfx, toast } from "./progress.js";
 import { startCake } from "../agents/events2.js";
 import { SKILLS, skillLevel } from "./skills.js";
 import { spend } from "./money.js";
 import { addMoodlet } from "./moods.js";
 import { onMission } from "./days.js";
+import { sfx, toast } from "../ui/feedback.js";
 
 const CAREER = [["Junior", 0, 0], ["Confirmé", 5, 3], ["Senior", 15, 5], ["Expert", 30, 7], ["Lead", 50, 9]];  // [title, missions, best skill]
 const RECRUITS = ["Inès", "Jules", "Karim", "Léa", "Malik", "Nina", "Oscar", "Paul", "Rose", "Sami", "Théo", "Yasmine", "Zoé", "Noé", "Lina", "Victor"];

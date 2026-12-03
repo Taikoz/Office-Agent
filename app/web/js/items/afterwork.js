@@ -14,16 +14,18 @@ import { say } from "../social/people.js";
 import { crewAdd } from "../sims/crew.js";
 import { addMoodlet } from "../sims/moods.js";
 import { spend } from "../sims/money.js";
-import { sfx, toast } from "../sims/progress.js";
 import { clockNow, dayState, happyHour } from "../sims/days.js";
 import { bubble, drawPerson, headroom } from "../world/scene.js";
 import { P } from "../iso/engine.js";
 import { round, sold } from "./bar.js";
 import { Gadget } from "./gadgets.js";
+import { sfx, toast } from "../ui/feedback.js";
+import { focusMode } from "../ui/prefs.js";
+import { itemsIn } from "../world/catalog.js";
 
 const pick = list => list[Math.floor(Math.random() * list.length)];
 const now = () => Date.now();
-const still = () => !!hub.focusMode;
+const still = () => !!focusMode;
 const party = () => !!dayState.party;
 const BARMAN = "Marcel";
 const LOOK = { sex: "m", skin: "#c68a5e", hair: "#2a1c14", shirt: "#f4f2ea", style: 4, outfit: "shirt", tie: "#1c1c22", pants: "#1c1c22", beard: "mustache", beardColor: "#2a1c14" };
@@ -117,7 +119,7 @@ new Barman({ type: "barman", cat: "bar", name: "Marcel, le barman", price: 2500,
 // during the party, Marcel talks to the crowd now and then (a line of the bar or real news)
 setInterval(() => {
   if (!party() || still()) return;
-  for (const r of ["terrace", "lounge", "office", "meeting"]) for (const it of hub.itemsIn?.(r) || []) if (it.type === "barman" && Math.random() < 0.35) {
+  for (const r of ["terrace", "lounge", "office", "meeting"]) for (const it of itemsIn(r) || []) if (it.type === "barman" && Math.random() < 0.35) {
     if (Math.random() < 0.4) shake(it, 2200);
     marcelSay(it, Math.random() < 0.3 ? pick(gossip()) : pick(PARTY_LINES), 3800);
   }
@@ -152,7 +154,7 @@ new class extends Gadget {
   actions: [
     ["ring", "🔔", "Sonner le happy hour", it => {
       ring.set(it.uid, performance.now() + 1800); sfx("achievement");
-      if (!happyHour(30)) return say(CHIEF_NAME, hub.focusMode ? "Mode focus : pas de fête, on bosse 🎯" : "DING ! …c'est déjà la fête 🎉", 3000);
+      if (!happyHour(30)) return say(CHIEF_NAME, focusMode ? "Mode focus : pas de fête, on bosse 🎯" : "DING ! …c'est déjà la fête 🎉", 3000);
       say(CHIEF_NAME, "DING DING ! Happy hour, tout le monde sur la terrasse ! 🍻", 4000); crewAdd(CHIEF_NAME, { social: 8, moral: 4 });
     }, () => !dayState.party],
     ["last", "🛎️", "Dernière tournée", it => {

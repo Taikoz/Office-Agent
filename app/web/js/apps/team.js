@@ -3,7 +3,6 @@
 
 import { hub } from "../hub.js";
 import { ROLES, TEAM, specialty } from "../core/core.js";
-import { toast } from "../sims/progress.js";
 import { mate, moodWord } from "../sims/crew.js";
 import { esc } from "../core/data.js";
 import { SKILLS, skillLevel, skillXp } from "../sims/skills.js";
@@ -14,6 +13,7 @@ import { wantsFor } from "../sims/wants.js";
 import { atHome, onMission } from "../sims/days.js";
 import { OsApp } from "./base.js";
 import { renderChiefOs } from "../ui/chiefos.js";
+import { toast } from "../ui/feedback.js";
 
 // the agent types one can give a desk: the user's agents, then Claude Code's own
 const roleChoices = () => [...new Set([...Object.keys(OFFICE_CFG.agents || {}).filter(t => t !== "tech-lead"), "general-purpose", "Explore", "Plan", ...ROLES])];

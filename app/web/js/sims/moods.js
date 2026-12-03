@@ -9,8 +9,8 @@ import { SaveSlot } from "../save/slot.js";
 import { crew, crewAdd } from "./crew.js";
 import { loungers } from "../world/lounge.js";
 import { esc, isStuck } from "../core/data.js";
-import { toast } from "./progress.js";
 import { pipeOf } from "../agents/ticket.js";
+import { toast } from "../ui/feedback.js";
 
 /* ---------- traits ---------- */
 export const TRAITS = {

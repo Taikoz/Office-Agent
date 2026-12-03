@@ -13,11 +13,12 @@ import { bubble, drawPerson, headroom, stepOf } from "../world/scene.js";
 import { CHIEF_LOOK } from "../world/chief.js";
 import { chiefHat } from "../world/chiefedit.js";
 import { DECOR_DEFAULT, decor, doorSprite, drawWall, roomFloorCanvas } from "../world/decor.js";
-import { drawRoomItems, furni, itemRect } from "../world/build.js";
+import { drawRoomItems, itemRect } from "../world/build.js";
 import { spotsOf } from "../world/place.js";
 import { isoItems, lampsOver, leftWallDecor } from "../iso/rooms.js";
 import { drawPeer, emotePose, endVisit, liftOf, net, netPose, personBox, sendAct, smoothed, visitRoom } from "../world/peers.js";
 import { Room } from "./base.js";
+import { defOf, furni } from "../world/catalog.js";
 
 const ROOM_FR = { office: "Bureau", lounge: "Repos", meeting: "Réunion", terrace: "Terrasse", gym: "Sport", library: "Bibliothèque" };
 const HEX = /^#[0-9a-fA-F]{6}$/, WORD = /^[a-zé-ëï]{1,16}$/;
@@ -29,7 +30,7 @@ function cleanDecor(d, room) {
   return out;
 }
 function cleanItems(list, room) {
-  return (Array.isArray(list) ? list : []).filter(it => it && it.room === room && hub.defOf(it.type) && !hub.defOf(it.type).anchor).slice(0, 400).map(it => ({
+  return (Array.isArray(list) ? list : []).filter(it => it && it.room === room && defOf(it.type) && !defOf(it.type).anchor).slice(0, 400).map(it => ({
     uid: clamp(it.uid, 0, 1e9, 0), type: it.type, room: "visit", x: clamp(it.x, -50, 900, 0), y: clamp(it.y, 0, 500, 70), rot: clamp(it.rot, 0, 3, 0) | 0,
     style: typeof it.style === "string" ? it.style.slice(0, 20) : null, ...(it.side === "left" || it.side === "back" ? { side: it.side } : {}),
     ...(it.on_ != null ? { on_: clamp(it.on_, 0, 1e9, 0) } : {}), ...(it.on != null ? { on: !!it.on } : {}), closed: !!it.closed, off: !!it.off }));  // a lamp left on automatic stays so
@@ -143,7 +144,7 @@ class VisitView extends Room {
       .find(({ s }) => Math.abs(p.x - s.x) <= 8 && p.y >= s.y - 26 && p.y <= s.y + 4);
     if (m?.m.pet) { sendAct(`pet:${m.m.n}`).catch(() => {}); say(`${m.m.pet === "cat" ? "🐱" : "🐶"} Qui c'est le plus beau ?`); return true; }  // pet them: their page answers
     if (m) { v.sel = m.m.n; card.mate(m.m); return true; }
-    const it = [...(v.items || [])].filter(i => hub.defOf(i.type).kind !== "rug").sort((a, b) => (itemRect(b).y + itemRect(b).h) - (itemRect(a).y + itemRect(a).h))
+    const it = [...(v.items || [])].filter(i => defOf(i.type).kind !== "rug").sort((a, b) => (itemRect(b).y + itemRect(b).h) - (itemRect(a).y + itemRect(a).h))
       .find(i => { const r = itemRect(i); return p.x >= r.x - 1 && p.x <= r.x + r.w + 1 && p.y >= r.y - 1 && p.y <= r.y + r.h + 1; });
     if (it && card.item(it)) return true;
     card.close();
@@ -188,7 +189,7 @@ const box = document.createElement("div");
 box.id = "visitcard"; box.hidden = true;
 document.body.append(box);
 const show = html => { if (box.innerHTML !== html) box.innerHTML = html; box.hidden = false; };  // unchanged: the buttons stay (a click is not lost)
-const pieOf = it => { try { return hub.defOf(it.type).pie(it) || []; } catch (_) { return []; } };  // made for our own objects: never trust it here
+const pieOf = it => { try { return defOf(it.type).pie(it) || []; } catch (_) { return []; } };  // made for our own objects: never trust it here
 // the field a switch flips (on, off, closed): the one that changes what its menu says
 const switchKey = (it, what) => ["on", "off", "closed"].find(k => { const a = pieOf(it).find(x => x[0] === what), b = pieOf({ ...it, [k]: !it[k] }).find(x => x[0] === what); return a && b && a[2] !== b[2]; });
 const card = {
@@ -203,7 +204,7 @@ const card = {
       <div class="vcacts"><button data-vm="wave">👋 Saluer</button><button data-vm="talk">💬 Discuter</button><button data-vm="cheer">🎉 Encourager</button><button data-vm="coffee">☕ Offrir un café</button><button data-vm="kudos">⭐ Kudos</button></div>`);
   },
   item(it) {
-    const def = hub.defOf(it.type), acts = [];
+    const def = defOf(it.type), acts = [];
     for (const [id, icon, label] of pieOf(it)) if (["lamp", "blind", "music"].includes(id)) acts.push([`use:${id}`, icon, label]);
     const spots = spotsOf(it, def), activity = def.act && hub.Activity?.get(def.act);
     if (spots.length) acts.push(["sit", activity?.icon || (def.role === "coffee" ? "☕" : "🪑"), activity ? activity.task : def.role === "coffee" ? "Prendre un café" : "S'asseoir"]);
@@ -244,7 +245,7 @@ box.addEventListener("click", ev => {
   }
   if (b.dataset.vi) {
     const it = (v.items || []).find(i => i.uid === card.target); if (!it) return;
-    const def = hub.defOf(it.type), id = b.dataset.vi;
+    const def = defOf(it.type), id = b.dataset.vi;
     if (id.startsWith("use:")) {  // a switch: the owner's page does it; shown here at once
       const what = id.slice(4), key = switchKey(it, what);
       const [fx, fy] = [itemRect(it).x + itemRect(it).w / 2, itemRect(it).y + itemRect(it).h + 6];

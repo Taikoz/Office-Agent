@@ -13,6 +13,8 @@ import { challenge, endMatch, match } from "../games/base.js";
 import { cat, petCat } from "../world/cat.js";
 import { STATUS_FR, ago, esc, renderHud } from "../core/data.js";
 import { renderStore } from "../agents/mmx.js";
+import { toast } from "./feedback.js";
+import { defOf, itemByUid } from "../world/catalog.js";
 
 /* ---------- detail panel ---------- */
 export const panel = document.getElementById("panel");
@@ -25,7 +27,7 @@ function hit(ev) {
   if (uid != null && wall === "back" && !hub.buy.on) { const own = hub.Room.current().hit(x, y); if (own && own !== `item:${uid}`) return own; }  // on the right wall: the board's cards, the whiteboard, the TV first
   if (uid != null) {  // an object bought (build.js), in front of anything else drawn there; the MMX cabinet and the trophies keep their panels
     const inc = !hub.buy.on && [...Incident.all.values()].find(i => i.on && i.uid === uid); if (inc) return `incident:${inc.id}`;  // broken or thirsty: the click fixes it
-    const role = hub.defOf(hub.itemByUid(uid)?.type)?.role;
+    const role = defOf(itemByUid(uid)?.type)?.role;
     return role === "mmx" ? "store" : role === "trophies" ? "trophies" : `item:${uid}`;
   }
   return hub.Room.current().hit(x, y);
@@ -79,8 +81,8 @@ cv.addEventListener("click", ev => {
   if (id === "dog") return hub.openPie("dog", null, canvasPoint(ev));  // the break-room door: back to work
   if (id.startsWith("incident:")) return Incident.solveId(id.slice(9));
   if (id.startsWith("item:")) {  // Sims pie of the object (the dining table: the meal on it)
-    const it = hub.itemByUid(id.slice(5));
-    if (it && hub.defOf(it.type).role === "table" && it.room === "lounge") return hub.openPie("table", null, canvasPoint(ev));
+    const it = itemByUid(id.slice(5));
+    if (it && defOf(it.type).role === "table" && it.room === "lounge") return hub.openPie("table", null, canvasPoint(ev));
     return hub.itemPieItems(id.slice(5)).length ? hub.openPie("item", id.slice(5), canvasPoint(ev)) : null;
   }
   if (id.startsWith("boss:")) return hub.whackBoss(id.slice(5));
@@ -90,7 +92,7 @@ cv.addEventListener("click", ev => {
   if (id.startsWith("duel:")) {
     const skin = id.slice(5), here = [...loungers.values()].filter(l => !l.called && !l.path.length);
     const opp = here.find(l => l.spot?.act.id === skin) || here[Math.floor(Math.random() * here.length)];
-    return opp ? challenge(opp.name, skin) : hub.toast("SALLE DE REPOS", "Personne pour jouer", "Tout le monde est au bureau.");
+    return opp ? challenge(opp.name, skin) : toast("SALLE DE REPOS", "Personne pour jouer", "Tout le monde est au bureau.");
   }
   if (id.startsWith("mate:")) {  // Sims pie menu around the dev (the needs window, when open, also switches to that dev)
     if (hub.simsOpen) hub.selectSim(id.slice(5));

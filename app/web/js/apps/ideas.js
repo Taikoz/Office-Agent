@@ -8,10 +8,10 @@ import { hub } from "../hub.js";
 import { clip, ents } from "../core/core.js";
 import { esc } from "../core/data.js";
 import { SaveSlot } from "../save/slot.js";
-import { toast } from "../sims/progress.js";
 import { OsApp } from "./base.js";
 import { newBp, nid, persistBp } from "./blueprint.js";
 import { openChiefOs, renderChiefOs, setOsApp } from "../ui/chiefos.js";
+import { toast } from "../ui/feedback.js";
 
 const post = body => fetch("/api/insights", { method: "POST", headers: { "Content-Type": "application/json", "X-Office-Token": TOKEN }, body: JSON.stringify(body) }).then(r => r.json());
 const seenSlot = new SaveSlot("office-ideas-seen", { keys: [] });

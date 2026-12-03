@@ -8,6 +8,7 @@ import { SaveSlot } from "../save/slot.js";
 import { ART } from "../svg/base.js";
 import { crewAdd } from "../sims/crew.js";
 import { loungeSay, loungers } from "../world/lounge.js";
+import { toast } from "../ui/feedback.js";
 
 export class MiniGame {
   static all = new Map();  // id → game, the id being the break-room activity it is played on
@@ -25,7 +26,7 @@ export let match = null;  // the match being played: { name, skin (the game's id
 export function duelAt(it, act) {
   const here = [...loungers.values()].filter(l => !l.called && !l.path.length);
   const opp = here.find(l => l.spot?.uid === it.uid) || here.find(l => l.spot?.act?.id === act.id) || here[Math.floor(Math.random() * here.length)];
-  if (!opp) return hub.toast("SALLE DE REPOS", "Personne pour jouer", "Tout le monde est au bureau.");
+  if (!opp) return toast("SALLE DE REPOS", "Personne pour jouer", "Tout le monde est au bureau.");
   challenge(opp.name, act.id);
 }
 export function challenge(name, skin) {

@@ -10,10 +10,10 @@ import { pantry, savePantry } from "../social/kitchen.js";
 import { say } from "../social/people.js";
 import { crewAdd } from "../sims/crew.js";
 import { addMoodlet } from "../sims/moods.js";
-import { sfx } from "../sims/progress.js";
 import { Colored } from "./furniture.js";
 import { Gadget } from "./gadgets.js";
 import { Plant } from "./plant.js";
+import { sfx } from "../ui/feedback.js";
 
 const sty = (key, list) => list.map(([id, name, sw, more]) => ({ id, name, sw, ...(more || { [key]: sw }) }));
 const WOODS = sty("w", [["chene", "Chêne", "#8a6a4a"], ["noyer", "Noyer", "#5c3d27"], ["blanc", "Laqué blanc", "#e6e2d8"], ["noir", "Laqué noir", "#3a3a44"]]);

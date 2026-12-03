@@ -15,7 +15,6 @@ import { say } from "../social/people.js";
 import { crewAdd } from "../sims/crew.js";
 import { addMoodlet } from "../sims/moods.js";
 import { spend } from "../sims/money.js";
-import { sfx, toast } from "../sims/progress.js";
 import { clockNow } from "../sims/days.js";
 import { shade } from "../svg/base.js";
 import { enqueue } from "../ui/actions.js";
@@ -28,13 +27,16 @@ import { FrameArt, Win } from "./catalog2.js";
 import { NEON, Neon, WallArt, WallDeco, both, neonArt, tpath, ttext } from "./walldeco.js";
 import { StyledDesk } from "./desk.js";
 import { ChiefDesk } from "./chiefdesk.js";
+import { sfx, toast } from "../ui/feedback.js";
+import { focusMode } from "../ui/prefs.js";
+import { styleOf } from "../world/catalog.js";
 
 const THEME = "manoir";
 const sty = (list, key = "c") => list.map(([id, name, sw, more]) => ({ id, name, sw, ...(more || { [key]: sw }) }));
 const pick = list => list[Math.floor(Math.random() * list.length)];
 const now = () => Date.now();
 const anim = (t, ms) => Math.floor(t / ms);
-const still = () => !!hub.focusMode;
+const still = () => !!focusMode;
 const manor = def => ({ theme: THEME, room: "any", ...def });
 const PAPERS = sty([["bordeaux", "Damas bordeaux", "#4a1a2a"], ["vert", "Damas vert bouteille", "#1e3a2a"], ["violet", "Damas violet", "#3a1e4a"], ["noir", "Damas noir", "#24202a"]]);
 const DARKWOOD = sty([["ebene", "Ébène", "#2a1c1a"], ["noyer", "Noyer noirci", "#3a2418"], ["acajou", "Acajou", "#4a2018"]], "w");
@@ -45,7 +47,7 @@ const haunted = () => agents().filter(({ a }) => a.status === "blocked" || isStu
 const who = a => a.ticket || a.description || a.type || "un agent";
 
 /* ---------- manor walls ---------- */
-class ManorWall extends Colored { isoState(it, t) { return { ...super.isoState(it, t), torn: !hub.styleOf(it).neat }; } }
+class ManorWall extends Colored { isoState(it, t) { return { ...super.isoState(it, t), torn: !styleOf(it).neat }; } }
 const wall = (Cls, def) => new Cls(manor({ cat: "cloisons", shelf: "murs", w: 24, d: 4, rots: 4, styles: PAPERS, ...def }));
 wall(ManorWall, { type: "manorwall", name: "Mur de manoir", price: 320, art: "isomanorwall",
   desc: "Boiseries sombres en bas, papier damassé déchiré en haut, une corniche, une toile d'araignée dans le coin : aligne-les pour un couloir de manoir." });
@@ -121,7 +123,7 @@ new Item(manor({ type: "rugweb", cat: "tapis", kind: "rug", shape: "toile", name
 new Item(manor({ type: "rugworn", cat: "tapis", kind: "rug", shape: "elime", name: "Tapis persan élimé", price: 380, w: 64, d: 40, desc: "Un vieux tapis d'Orient, mité, troué, les franges en bataille : il en a vu passer, des fantômes.", styles: RUG_DARK }));
 
 /* ---------- lights ---------- */
-class Flicker extends Lamp { isoState(it, t) { return { frame: still() ? 0 : anim(t, 190) % 3, c: hub.styleOf(it).c }; } }
+class Flicker extends Lamp { isoState(it, t) { return { frame: still() ? 0 : anim(t, 190) % 3, c: styleOf(it).c }; } }
 new Flicker(manor({ type: "candelabra", cat: "lumiere", name: "Candélabre", price: 360, w: 8, d: 8, rots: 1, art: "isocandelabra", light: 34,
   desc: "Un grand chandelier de fer forgé, trois bougies qui coulent. Clic : l'allumer, l'éteindre.", styles: [{ id: "fer", name: "Fer forgé", sw: "#2e2e36" }] }));
 new Flicker(manor({ type: "pumpkin", cat: "lumiere", name: "Citrouille lanterne", price: 140, w: 8, d: 8, rots: 1, art: "isopumpkin", light: 22,
@@ -157,7 +159,7 @@ new Seat(manor({ type: "wingback", cat: "fauteuils", act: "read", name: "Fauteui
 /* ---------- tables, desks ---------- */
 // the séance table: the spirits spell out the questions the agents are waiting on
 new class extends Gadget {
-  isoState(it, t) { return { c: hub.styleOf(it).c, frame: still() ? 0 : anim(t, 600) % 6, on: now() < (it.seanceUntil || 0) }; }
+  isoState(it, t) { return { c: styleOf(it).c, frame: still() ? 0 : anim(t, 600) % 6, on: now() < (it.seanceUntil || 0) }; }
 }(manor({ type: "seance", cat: "tables", name: "Table de spiritisme", price: 1200, w: 20, d: 20, rots: 1, art: "isoseance", surface: { z: 12 },
   desc: "Un guéridon drapé de velours, une planche de spiritisme, sa goutte qui glisse toute seule, deux bougies. Clic : une séance ; les esprits épellent les questions des agents qui t'attendent.",
   styles: sty([["violet", "Velours violet", "#3a1a4a"], ["sang", "Velours sang", "#5a1a24"], ["noir", "Velours noir", "#1c1820"]]),
@@ -178,7 +180,7 @@ new StyledDesk(manor({ type: "deskmanor", cat: "bureau", room: "office", worksta
     { id: "acajou", name: "Acajou, cuir noir", sw: "#4a2018", w: "#4a2018", leather: "#1c1820" }] }));
 // the master's organ: the chief's desk of the theme; ChiefOS opens there as a crypt (ui/chiefos.js osSkin); he can play
 new class extends ChiefDesk {
-  isoState(it, t) { return { w: hub.styleOf(it).w, frame: still() ? 0 : anim(t, 300) % 8, on: now() < (it.playUntil || 0) }; }
+  isoState(it, t) { return { w: styleOf(it).w, frame: still() ? 0 : anim(t, 300) % 8, on: now() < (it.playUntil || 0) }; }
   pie(it) { return [...super.pie(it), ["organ", "🎹", "Jouer la toccata"]]; }
   perform(it, id) {
     if (id !== "organ") return super.perform(it, id);
@@ -210,7 +212,7 @@ new class extends Gadget {
   }]] }));
 // the grandfather clock: the real time; it strikes the CI's state of the agents' MRs (agents/ticket.js pipeOf)
 new class extends Gadget {
-  isoState(it, t) { const d = clockNow(); return { w: hub.styleOf(it).w, h: d.getHours(), m: d.getMinutes(), frame: still() ? 0 : anim(t, 250) % 8 }; }
+  isoState(it, t) { const d = clockNow(); return { w: styleOf(it).w, h: d.getHours(), m: d.getMinutes(), frame: still() ? 0 : anim(t, 250) % 8 }; }
 }(manor({ type: "grandclock", cat: "deco", name: "Horloge comtoise", price: 1100, w: 10, d: 8, rots: 4, art: "isograndclock",
   desc: "Une haute horloge de parquet, son cadran de lune, son balancier de laiton qui bat : l'heure exacte. Clic : sonner les coups, et l'état des CI des MR des agents.",
   styles: DARKWOOD,
@@ -222,7 +224,7 @@ new class extends Gadget {
   }]] }));
 // the coffin: a nap, the lid closed (the best rest of the manor)
 new class extends Gadget {
-  isoState(it, t) { return { w: hub.styleOf(it).w, open: now() < (it.napUntil || 0) ? 1 : 0.15 }; }
+  isoState(it, t) { return { w: styleOf(it).w, open: now() < (it.napUntil || 0) ? 1 : 0.15 }; }
 }(manor({ type: "coffin", cat: "deco", name: "Cercueil", price: 1300, w: 24, d: 10, rots: 4, art: "isocoffin",
   desc: "Un cercueil d'ébène capitonné de satin rouge, poignées de laiton. Clic : une sieste de vampire, jusqu'à la tombée de la nuit.",
   styles: DARKWOOD,
@@ -234,7 +236,7 @@ new class extends Gadget {
 // the bats: asleep upside down under their beam; they take off during the security alarm (agents/events2.js), or when
 // woken up
 new class extends Gadget {
-  isoState(it, t) { const al = hub.alarm, fly = (al && performance.now() < al.until) || now() < (it.flyUntil || 0); return { w: hub.styleOf(it).w, fly, frame: still() ? 0 : fly ? anim(t, 140) % 16 : anim(t, 700) % 4 }; }
+  isoState(it, t) { const al = hub.alarm, fly = (al && performance.now() < al.until) || now() < (it.flyUntil || 0); return { w: styleOf(it).w, fly, frame: still() ? 0 : fly ? anim(t, 140) % 16 : anim(t, 700) % 4 }; }
 }(manor({ type: "batroost", cat: "deco", name: "Poutre aux chauves-souris", price: 850, w: 16, d: 6, rots: 2, art: "isobatroost",
   desc: "Une vieille poutre sur deux poteaux, cinq chauves-souris qui dorment la tête en bas. Pendant l'alarme sécurité, elles s'envolent en tourbillon. Clic : les réveiller.",
   styles: DARKWOOD,

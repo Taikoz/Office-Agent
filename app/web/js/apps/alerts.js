@@ -8,11 +8,11 @@ import { DESKS, clip, curSession, data, fetchAgent, firstLoad, specialty } from 
 import { crew } from "../sims/crew.js";
 import { awaitingReview, esc, isStuck } from "../core/data.js";
 import { openPanel } from "../ui/panel.js";
-import { toast } from "../sims/progress.js";
 import { openPc } from "../agents/pc.js";
 import { relaunch } from "../agents/ticket.js";
 import { OsApp } from "./base.js";
 import { closeChiefOs } from "../ui/chiefos.js";
+import { toast } from "../ui/feedback.js";
 
 const smartAlerts = new Map();  // key → { key, icon, title, body, agent, action, t }
 const alertSeen = new Set();

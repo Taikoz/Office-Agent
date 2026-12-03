@@ -6,11 +6,12 @@ import { ART } from "../svg/base.js";
 import { crewAdd } from "../sims/crew.js";
 import { loungeSay, loungers } from "../world/lounge.js";
 import { Incident } from "./base.js";
+import { toast } from "../ui/feedback.js";
 
 class Croissants extends Incident {
   constructor() { super("croissants"); }
   weight() { return new Date().getDay() === 5 ? 3 : 1; }
-  start(t) { super.start(t); hub.toast("LIVRAISON", "Des croissants sont arrivés 🥐", "Clique sur la boîte près du podium pour les distribuer."); }
+  start(t) { super.start(t); toast("LIVRAISON", "Des croissants sont arrivés 🥐", "Clique sur la boîte près du podium pour les distribuer."); }
   // near the podium (or the middle of the office)
   spot() { const p = hub.OFFICE_SPOTS.podium; return p ? { x: p.x + 24, y: p.y + 4 } : { x: 306, y: 96 }; }
   draw(_t, blink) { const c = this.spot(); ART.croissants.draw(c.x - 7, c.y - 10); this.mark(c.x, c.y - 12, blink); }

@@ -15,6 +15,8 @@ import { clockNow, dayState } from "../sims/days.js";
 import { ART } from "../svg/base.js";
 import { enqueue } from "../ui/actions.js";
 import { Item } from "./base.js";
+import { focusMode } from "../ui/prefs.js";
+import { defOf, itemByUid, itemsIn, styleOf } from "../world/catalog.js";
 
 export class Furniture extends Item {
   pie(it) {
@@ -41,7 +43,7 @@ const WOOD = [{ id: "chene", name: "Chêne", sw: "#8a6a4a", w: "#8a6a4a" }, { id
 // the hour, the season, the Friday afterwork: what an object shows outdoors (a lit fire pit, the neon of the bar)
 const envNow = t => {
   const h = clockNow().getHours(), dim = h >= 19 || h < 8, party = !!dayState.party, w = hub.weather?.() || "clear";
-  return { dim, dark: h >= 22 || h < 6, party, lit: dim || party, season: hub.seasonNow(), still: hub.focusMode, t, weather: w, wet: ["rain", "storm"].includes(w) };
+  return { dim, dark: h >= 22 || h < 6, party, lit: dim || party, season: hub.seasonNow(), still: focusMode, t, weather: w, wet: ["rain", "storm"].includes(w) };
 };
 export class Colored extends Furniture { isoState(it, t) { return this.env ? this.env(envNow(t), it) : {}; } artState(st) { return { ...(st.c ? { c: st.c } : {}), ...(st.w ? { w: st.w } : {}), ...(st.kind ? { kind: st.kind } : {}), ...(st.towel ? { towel: st.towel } : {}) }; } }
 const addC = def => new Colored(def);
@@ -49,14 +51,14 @@ const addC = def => new Colored(def);
 /* ---------- work ---------- */
 export class Computer extends Colored {
   // a game on it (ui/pcgames.js): the chief sits at this desk and plays
-  pie(it) { const g = hub.PC_GAMES?.[hub.GAME_OF?.[it.type]]; const desk = it.on_ && hub.itemByUid(it.on_); return g && desk?.slot != null ? [["play", g.icon, `Jouer à ${g.name}`]] : []; }
-  perform(it, id) { if (id !== "play") return false; const desk = hub.itemByUid(it.on_); enqueue("🎮", "Jouer sur l'ordinateur", () => hub.chiefToPc(desk.slot)); return true; }
+  pie(it) { const g = hub.PC_GAMES?.[hub.GAME_OF?.[it.type]]; const desk = it.on_ && itemByUid(it.on_); return g && desk?.slot != null ? [["play", g.icon, `Jouer à ${g.name}`]] : []; }
+  perform(it, id) { if (id !== "play") return false; const desk = itemByUid(it.on_); enqueue("🎮", "Jouer sur l'ordinateur", () => hub.chiefToPc(desk.slot)); return true; }
   // the screen(s): the work of the dev of this desk (or the chief's game), painted live on the monitor; screens:
   // [{ x, y, z, w, h }] where each is on the model (its front plane at y), tint: a CRT's phosphor (the style's)
   over(it, t, G) {
     if (it.rot >= 2) return;  // seen from behind
-    const desk = it.on_ && hub.itemByUid(it.on_), slot = desk?.slot, d = slot != null ? DESKS[slot] : null, e = d && [...ents.values()].find(x => x.desk === d && !x.leaving);
-    const power = hub.Happening.get("power")?.on, tint = hub.styleOf(it).tint;
+    const desk = it.on_ && itemByUid(it.on_), slot = desk?.slot, d = slot != null ? DESKS[slot] : null, e = d && [...ents.values()].find(x => x.desk === d && !x.leaving);
+    const power = hub.Happening.get("power")?.on, tint = styleOf(it).tint;
     const draw = () => {
       if (power) return px(0, 0, 16, 10, "#08080c");
       if (d && chiefPcSlot() === slot) drawChiefPcScreen({ x: 8, y: 12 }, t, it.type); else drawDeskScreen({ x: 8, y: 12 }, e, t);
@@ -162,7 +164,7 @@ addC({ type: "dining", cat: "tables", name: "Table à manger", price: 450, room:
   desc: "Les repas de l'équipe (quatre places).", styles: [{ id: "vichy", name: "Nappe vichy", sw: "#ff6b6b" }] });
 
 /* ---------- living room ---------- */
-class Tv extends Colored { isoState(it) { return { on: hub.itemsIn(it.room).some(o => hub.defOf(o.type).act === "sofa" && usersOf(o) > 0), frame: Math.floor(performance.now() / 700) % 4 }; } }
+class Tv extends Colored { isoState(it) { return { on: itemsIn(it.room).some(o => defOf(o.type).act === "sofa" && usersOf(o) > 0), frame: Math.floor(performance.now() / 700) % 4 }; } }
 new Tv({ type: "tvunit", cat: "electronique", name: "Meuble télé", price: 700, room: "any", w: 26, d: 8, art: "isotvunit", desc: "S'allume quand quelqu'un s'installe sur le canapé.", styles: WOOD });
 addC({ type: "bookshelf", cat: "rangement", name: "Bibliothèque", price: 350, room: "any", w: 26, d: 7, rots: 2, art: "isobookshelf", desc: "Des livres plein les étagères.", styles: WOOD });
 addC({ type: "lowtable", cat: "tables", name: "Table basse", price: 200, room: "any", w: 28, d: 12, art: "isolowtable", env: e => ({ lit: e.lit }), surface: { z: 7.6 }, desc: "Avec sa lanterne.", styles: [{ id: "teck", name: "Teck", sw: "#a0764e" }] });
@@ -208,7 +210,7 @@ addC({ type: "chaise", cat: "exterieur", name: "Transat", price: 250, room: "any
 class Chalkboard extends Colored {
   over(it, _t, G) {  // the afterwork's menu, chalked on the board
     if (it.rot >= 2) return;
-    const e = envNow(performance.now()), grill = hub.itemsIn(it.room).some(o => o.type === "grill") && (e.party || e.season === "été");
+    const e = envNow(performance.now()), grill = itemsIn(it.room).some(o => o.type === "grill") && (e.party || e.season === "été");
     const words = () => { text("AFTERWORK", 9.5, -15, "#f2f2f2", 3.2, "center"); text(e.party ? "C'EST PARTI !" : "VEN. 17 H", 9.5, -10, e.party ? "#fbaa08" : "#cfe8d6", 3.2, "center"); text(grill ? "BBQ 🔥" : "🍻", 9.5, -5, "#ff9f43", 3.2, "center"); };
     if (it.rot === 0) G.face("x", it.x + 2.5, it.y + 5, 6, 0, 0, words, 1, 1); else G.face("y", it.x + 5, it.y + 21.5, 6, 0, 0, words, 1, 1);
   }

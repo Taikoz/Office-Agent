@@ -9,11 +9,12 @@ import { crewAdd } from "../sims/crew.js";
 import { loungers, setView, view } from "./lounge.js";
 import { DECOR_DEFAULT, decor } from "./decor.js";
 import { esc } from "../core/data.js";
-import { sfx, toast } from "../sims/progress.js";
 import { fmtSim, spend, wallet } from "../sims/money.js";
 import { BUY_CATS, buy, renderBuy } from "./build.js";
 import { addMoodlet, hasTrait } from "../sims/moods.js";
 import { Room } from "../rooms/base.js";
+import { sfx, toast } from "../ui/feedback.js";
+import { defOf, itemsIn } from "./catalog.js";
 
 // 2: a new game: no room built, nobody hired yet
 export let con = new SaveSlot("office-construct", { level: 0, rooms: [], hires: [] }, { version: 2, migrations: { 2: () => ({ level: 0, rooms: [], hires: [] }) } }).data;
@@ -64,8 +65,8 @@ const ROOM_NAMES = { office: "🏢 Bureau", lounge: "☕ Salle de repos", meetin
 const resizeCost = (dw, dh) => dw > 0 ? 2500 : dh > 0 ? 2000 : 0;  // growing costs; shrinking is free
 // whether every object of the room still fits in w × h
 function fits(room, w, h) {
-  return (hub.itemsIn?.(room) || []).every(it => {
-    const d = hub.defOf(it.type);
+  return (itemsIn(room) || []).every(it => {
+    const d = defOf(it.type);
     if (d.kind === "wall") return (it.side || "back") === "back" ? it.x + d.w <= w - 2 : it.x + d.w <= h - 70 - 2;
     const [, , x1, y1] = hub.footOf(it); return x1 <= w - 2 && y1 <= h - 2;
   });
@@ -77,7 +78,7 @@ function resizeRoom(room, dw, dh) {
   const cost = resizeCost(dw, dh);
   if (cost && !spend(cost, `Travaux : ${ROOM_NAMES[room]}`)) return;
   // the left wall's objects keep their distance from the back corner (their strip runs from the front end)
-  if (dh) for (const it of hub.itemsIn(room)) if (hub.defOf(it.type).kind === "wall" && it.side === "left") it.x += dh;
+  if (dh) for (const it of itemsIn(room)) if (defOf(it.type).kind === "wall" && it.side === "left") it.x += dh;
   setRoomSize(room, w, h); con.sizes[room] = [w, h]; saveCon();
   hub.ISO?.cams?.delete(room);  // the camera recentres on the new room
   hub.saveBuild?.(); sfx(cost ? "level" : "commit");
@@ -121,7 +122,7 @@ const meeting = { on: false, until: 0, who: [] };
 const MEET_SEATS = [];
 function syncMeeting() {
   MEET_SEATS.length = 0;
-  for (const it of hub.itemsIn("meeting").filter(it => hub.defOf(it.type).chair)) for (const s of hub.spotsOf(it)) MEET_SEATS.push({ x: s.x, y: s.y, face: s.face || [0, 1], back: !!s.face && (s.face[1] < 0 || s.face[0] < 0), lift: s.lift || 0 });
+  for (const it of itemsIn("meeting").filter(it => defOf(it.type).chair)) for (const s of hub.spotsOf(it)) MEET_SEATS.push({ x: s.x, y: s.y, face: s.face || [0, 1], back: !!s.face && (s.face[1] < 0 || s.face[0] < 0), lift: s.lift || 0 });
 }
 function startMeeting() {
   if (meeting.on) return;

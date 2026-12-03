@@ -13,6 +13,7 @@ import { anchored, isoDrawing } from "../iso/engine.js";
 import { isoItems, lampsOver, leftWallDecor } from "../iso/rooms.js";
 import { badge } from "../core/core.js";
 import { BuiltRoom } from "./built.js";
+import { itemsIn } from "../world/catalog.js";
 
 class VisitRoom extends BuiltRoom {
   constructor(id, label, title, tint) { super(id, label); Object.assign(this, { title, tint }); }
@@ -40,7 +41,7 @@ class VisitRoom extends BuiltRoom {
     lampsOver(this.id);
     this.chiefOver(t);
     for (const l of here) { const s = l.roomSpot; anchored(s.x, s.y, () => { badge(s.x, s.y + 2, nameTag(l.name), this.tint); if (t < l.sayUntil) bubble(s.x, s.y - 24 - headroom() - (s.lift || 0), l.say, "#f7f7f7", "#081746", l.name); }); }
-    if (!hub.itemsIn(this.id).length && isoDrawing()) text(`Pièce vide : achète ses meubles (🛒 ACHAT → ${this.id === "gym" ? "Sport" : "Bibliothèque"})`, 200, 26, "#d5eeff", 5, "center");
+    if (!itemsIn(this.id).length && isoDrawing()) text(`Pièce vide : achète ses meubles (🛒 ACHAT → ${this.id === "gym" ? "Sport" : "Bibliothèque"})`, 200, 26, "#d5eeff", 5, "center");
     drawBuyOverlayIso(this.id, t, G);
   }
 }

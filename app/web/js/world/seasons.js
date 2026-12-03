@@ -6,10 +6,10 @@
 import { hub, provide } from "../hub.js";
 import { H, W, px } from "../core/core.js";
 import { SaveSlot } from "../save/slot.js";
-import { toast } from "../sims/progress.js";
 import { weather } from "../agents/events2.js";
-import { focusMode } from "../ui/ux.js";
 import { clockNow } from "../sims/days.js";
+import { toast } from "../ui/feedback.js";
+import { focusMode } from "../ui/prefs.js";
 
 const seasonNow = (d = clockNow()) => ["hiver", "hiver", "printemps", "printemps", "printemps", "été", "été", "été", "automne", "automne", "automne", "hiver"][d.getMonth()];
 export let meteo = new SaveSlot("office-meteo", { on: false, city: "Paris", country: "", lat: 48.8566, lon: 2.3522, code: null, temp: null, fc: null, at: 0 }).data;

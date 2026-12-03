@@ -5,8 +5,8 @@
 
 import { hub, provide } from "../hub.js";
 import { pick } from "../world/lounge.js";
-import { focusMode } from "../ui/ux.js";
 import { CLOCK_Q, workHours } from "../sims/days.js";
+import { focusMode } from "../ui/prefs.js";
 
 export class Happening {
   static all = new Map();  // id → happening

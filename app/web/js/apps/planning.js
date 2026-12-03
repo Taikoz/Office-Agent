@@ -8,9 +8,9 @@ import { hub } from "../hub.js";
 import { chief, clip, curSession, data } from "../core/core.js";
 import { SaveSlot } from "../save/slot.js";
 import { esc } from "../core/data.js";
-import { toast } from "../sims/progress.js";
 import { OsApp } from "./base.js";
 import { renderChiefOs } from "../ui/chiefos.js";
+import { toast } from "../ui/feedback.js";
 
 export let plan = new SaveSlot("office-plan", { queue: [], max: 2, running: false, launched: [], lastAt: 0, cwd: "", worktree: true }).data;
 const savePlan = () => SaveSlot.get("office-plan").save(plan);
