@@ -6,6 +6,7 @@
 import { hub, provide } from "../hub.js";
 import { SvgArt } from "../svg/base.js";
 import { PX } from "../iso/pixi.js";
+import { releaseRooftops } from "../iso/rooftops.js";
 
 const me = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 let dormant = false, veil = null;
@@ -14,7 +15,7 @@ const chan = "BroadcastChannel" in window ? new BroadcastChannel("agent-office-t
 function sleep() {
   if (dormant) return;
   dormant = true;
-  SvgArt.images.clear(); SvgArt.last.clear(); PX.release();  // the decoded images and their textures go
+  SvgArt.images.clear(); SvgArt.last.clear(); PX.release(); releaseRooftops();  // the decoded images and their textures go
   veil ||= Object.assign(document.createElement("div"), { id: "onetab", innerHTML: "<div><b>🏢 Le bureau est ouvert dans un autre onglet</b><span>Cet onglet dort pour ne pas tout calculer deux fois.<br>Clique ici pour reprendre le bureau dans cet onglet.</span></div>" });
   veil.onclick = () => claim();
   document.body.append(veil);

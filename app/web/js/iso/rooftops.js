@@ -7,6 +7,7 @@ import { H, S, W, ctx, px } from "../core/core.js";
 import { shade } from "../svg/base.js";
 import { TERRACE_TONES } from "../svg/terrace.js";
 import { P } from "./engine.js";
+import { PanCache } from "../gfx/pancache.js";
 
 const rnd = n => { const v = Math.sin(n * 91.7) * 4375.85; return v - Math.floor(v); };
 const mix = (a, b, k) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b); return `#${A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, "0")).join("")}`; };
@@ -87,13 +88,23 @@ function neighbour([x0, y0, x1, y1, z, what], i, c, t) {
   }
 }
 
-// in the world (it moves with the camera), before the deck: the neighbours from the farthest, then our building
+// in the world (it moves with the camera), before the deck: the neighbours from the farthest, then our building.
+// The neighbours are thousands of small rectangles that change with the hour, the rain and their antennas' lights
+// only: kept as an image (gfx/pancache.js), drawn again when one of those, the zoom or the screen changes, or when the
+// camera has moved far. Our building, against the deck, has its own image, copied only at a whole number of pixels
+// (no half-pixel gap along the boards).
+const SORTED = [...NEIGHBOURS].sort((a, b) => (a[2] + a[3]) - (b[2] + b[3]));
+const roofs = new PanCache(0.25), ours = new PanCache(0, { exact: true });  // ours: drawn again at any glide, no margin needed
+export const releaseRooftops = () => { roofs.release(); ours.release(); };
 export function drawRooftops(R, phase, gloomy, t) {
   const c = tones(phase, gloomy);
   c.hazeEnd = mix(c.far, c.side, 0.55);
-  [...NEIGHBOURS].sort((a, b) => (a[2] + a[3]) - (b[2] + b[3])).forEach((n, i) => neighbour(n, i, c, t));
+  const blinks = c.night ? SORTED.map((_, i) => i % 4 === 1 ? Math.floor(t / 700 + i) % 2 : "").join("") : "";  // the antennas' red lights
+  roofs.draw(ctx, `${phase}|${gloomy}|${blinks}|${S}`, () => SORTED.forEach((n, i) => neighbour(n, i, c, t)));
   // our building: stone facades under the deck, a cornice right under the boards
   const stone = mix(c.near, "#c9b896", c.night ? 0.35 : 0.6);  // a warm stone, the neighbours' concrete is cooler
-  facade("x", 0, R.h, -5, R.w, c, stone, 7, 20, shade(stone, 1.25));
-  facade("y", R.w, R.h, -5, R.h - 70, c, shade(stone, 0.8), 13, 20, shade(stone, 1.05));
+  ours.draw(ctx, `${phase}|${gloomy}|${R.w}x${R.h}|${S}`, () => {
+    facade("x", 0, R.h, -5, R.w, c, stone, 7, 20, shade(stone, 1.25));
+    facade("y", R.w, R.h, -5, R.h - 70, c, shade(stone, 0.8), 13, 20, shade(stone, 1.05));
+  });
 }

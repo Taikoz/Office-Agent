@@ -71,7 +71,7 @@ class IsoView {
   back(fn) {
     const i = backPass.n++;
     if (backPass.keep && PX.on) { this.regions.push(...(backPass.regions[i] || [])); return; }  // drawn on an earlier frame
-    const n = this.regions.length, out = PX.back(fn);
+    const n = this.regions.length, b0 = performance.now(), out = PX.back(fn); dtime("back", performance.now() - b0);
     backPass.regions[i] = this.regions.slice(n);
     return out;
   }
